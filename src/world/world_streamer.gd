@@ -27,9 +27,18 @@ const ROAD_PIECE_MAX_M := 90.0
 const PIECE_SLACK_M := 60.0
 
 var world_map: WorldMap
+## World height of the ocean plane (m). Road/ground tops are at y = 0.0, so the water sits
+## below every road slab and connector and only becomes visible / reachable past the edges.
+const WATER_Y := -1.75
+const WATER_SIZE := 9000.0
+
 var tracked: Node3D = null
 var focus_position := Vector3.ZERO
 var current_district_id: String = ""
+## Optional mood handler (SkyController.apply_mood). When valid it receives
+## (mood: Dictionary, district_id: String) instead of the built-in fallback below.
+var mood_handler: Callable = Callable()
+var water_mesh: MeshInstance3D = null
 
 var _chunks: Dictionary = {}          # chunk id -> chunk record
 var _chunk_order: Array[String] = []
@@ -42,6 +51,10 @@ var _stats := {"loads": 0, "unloads": 0, "peak_loaded": 0, "mood_changes": 0}
 var _needs_initial_sync := true
 
 
+func _ready() -> void:
+	_build_water()
+
+
 func setup(map: WorldMap) -> void:
 	world_map = map
 	_chunks.clear()
@@ -49,6 +62,39 @@ func setup(map: WorldMap) -> void:
 	_loaded.clear()
 	_stats = {"loads": 0, "unloads": 0, "peak_loaded": 0, "mood_changes": 0}
 	_build_chunk_table()
+	if water_mesh == null:
+		_build_water()
+
+
+## Lightweight ocean plane surrounding every district and below all connectors. No collider
+## and no invisible walls: the car simply falls past a road edge and hits the water test
+## in open_world.gd. One unshaded-ish translucent plane keeps it cheap on mobile GPUs.
+func _build_water() -> void:
+	if water_mesh != null:
+		return
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(WATER_SIZE, WATER_SIZE)
+	plane.subdivide_width = 1
+	plane.subdivide_depth = 1
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.045, 0.14, 0.19, 0.9)
+	mat.roughness = 0.12
+	mat.metallic = 0.15
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+	mat.disable_receive_shadows = true
+	plane.material = mat
+	water_mesh = MeshInstance3D.new()
+	water_mesh.name = "Ocean"
+	water_mesh.mesh = plane
+	water_mesh.position = Vector3(100.0, WATER_Y, -50.0)
+	water_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(water_mesh)
+
+
+func get_water_y() -> float:
+	return WATER_Y
 
 
 func set_mood_targets(env: Environment, sky_material: ProceduralSkyMaterial, sun: DirectionalLight3D) -> void:
@@ -234,7 +280,7 @@ func _update_district(pos: Vector3) -> void:
 	_needs_initial_sync = false
 	current_district_id = id
 	if id != "":
-		_apply_mood(world_map.get_mood(id))
+		_apply_mood(world_map.get_mood(id), id)
 		_stats["mood_changes"] = int(_stats["mood_changes"]) + 1
 		district_changed.emit(id)
 
@@ -344,8 +390,13 @@ func _road_material(kind: String) -> StandardMaterial3D:
 
 # --- mood (sky + sun + fog per district) ---------------------------------------------
 
-func _apply_mood(mood: Dictionary) -> void:
+func _apply_mood(mood: Dictionary, district_id := "") -> void:
 	if mood.is_empty():
+		return
+	if mood_handler.is_valid():
+		# SkyController owns sky preset selection (Godot Skies or procedural fallback),
+		# fog/shadows toggles and the sun; the fallback below is only used without it.
+		mood_handler.call(mood, district_id)
 		return
 	var top := Color(str(mood.get("sky_top", "#3f6ea8")))
 	var horizon := Color(str(mood.get("sky_horizon", "#c8dceb")))

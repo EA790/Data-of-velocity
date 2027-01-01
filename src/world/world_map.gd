@@ -270,6 +270,58 @@ func find_route(from_id: String, to_id: String) -> Dictionary:
 	return result
 
 
+## Closest point on any road connector polyline to `pos` (X/Z only). Used by the
+## "RESET TO ROAD" recovery: the car is placed at `position` (y = 0 road surface) facing
+## `direction` (aligned with the connector, flipped to agree with `prefer_dir` when given).
+## Returns { ok, position: Vector3, direction: Vector3, kind: String, connector: String, distance_m }.
+func nearest_road_point(pos: Vector3, prefer_dir: Vector3 = Vector3.ZERO) -> Dictionary:
+	var out := {"ok": false, "position": Vector3.ZERO, "direction": Vector3.FORWARD, "kind": "", "connector": "", "distance_m": 0.0}
+	var p2 := Vector2(pos.x, pos.z)
+	var best_d := INF
+	for connector: Dictionary in _connectors:
+		var pts: Array = connector.get("points", [])
+		var kind := str(connector.get("kind", "urban"))
+		var cid := str(connector.get("id", ""))
+		for i: int in range(pts.size() - 1):
+			var a: Array = pts[i]
+			var b: Array = pts[i + 1]
+			var pa := Vector2(float(a[0]), float(a[1]))
+			var pb := Vector2(float(b[0]), float(b[1]))
+			var seg := pb - pa
+			var len_sq := seg.length_squared()
+			if len_sq < 0.0001:
+				continue
+			var t := clampf((p2 - pa).dot(seg) / len_sq, 0.0, 1.0)
+			var q := pa + seg * t
+			var d := p2.distance_to(q)
+			if d < best_d:
+				best_d = d
+				var dir2 := seg.normalized()
+				var dir3 := Vector3(dir2.x, 0.0, dir2.y)
+				if prefer_dir.length_squared() > 0.0001:
+					var flat := Vector3(prefer_dir.x, 0.0, prefer_dir.z)
+					if flat.length_squared() > 0.0001 and dir3.dot(flat) < 0.0:
+						dir3 = -dir3
+				out["ok"] = true
+				out["position"] = Vector3(q.x, 0.0, q.y)
+				out["direction"] = dir3.normalized()
+				out["kind"] = kind
+				out["connector"] = cid
+				out["distance_m"] = d
+	if not bool(out["ok"]):
+		# No connectors at all: fall back to the nearest district centre and its road yaw.
+		var did := nearest_district(pos)
+		if did != "":
+			var off := get_world_offset(did)
+			out["ok"] = true
+			out["position"] = Vector3(off.x, 0.0, off.z)
+			out["direction"] = Vector3.FORWARD
+			out["kind"] = "district"
+			out["connector"] = did
+			out["distance_m"] = Vector2(pos.x - off.x, pos.z - off.z).length()
+	return out
+
+
 ## Distance from a world position to the closest point of a route (for GPS arrival checks).
 func distance_to_route(pos: Vector3, points: PackedVector3Array) -> float:
 	var best := INF
