@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "hoshi",
+  "name": "Hoshi",
+  "origin": "Japan",
+  "founded": 1969,
+  "tagline": "Stars on the mountain.",
+  "emblem": {
+    "shape": "ring",
+    "primary_color": "#20242B",
+    "accent_color": "#9BA7B4"
+  }
+}

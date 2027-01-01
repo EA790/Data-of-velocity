@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "note": "Optional, non-forced cosmetic/DLC offers only. Core cars, upgrades and races are always earnable in-game.",
+  "items": [
+    {
+      "id": "livery_chalk_gold",
+      "name": "Chalk & Gold Livery",
+      "kind": "cosmetic",
+      "price_cash": 0,
+      "price_premium": 150,
+      "description": "Matte chalk body with gold stripes."
+    },
+    {
+      "id": "livery_slate_storm",
+      "name": "Slate Storm Livery",
+      "kind": "cosmetic",
+      "price_cash": 0,
+      "price_premium": 150,
+      "description": "Weathered slate with silver accent line."
+    },
+    {
+      "id": "time_saver_credits_s",
+      "name": "Starter Credit Pack",
+      "kind": "time_saver",
+      "price_cash": 0,
+      "price_premium": 200,
+      "description": "50000 in-game credits. Earnable without purchase."
+    }
+  ]
+}

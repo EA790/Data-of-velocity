@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "solstice",
+  "name": "Solstice",
+  "origin": "Italy",
+  "founded": 1952,
+  "tagline": "Race cars with headlights.",
+  "emblem": {
+    "shape": "triple_star",
+    "primary_color": "#5A1F1F",
+    "accent_color": "#E0D7C2"
+  }
+}

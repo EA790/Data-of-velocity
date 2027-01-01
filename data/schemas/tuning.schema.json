@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "velocity/tuning.schema.json",
+  "title": "Velocity tuning catalogue",
+  "description": "data/tuning/tuning_parts.json — upgrade categories applied to car physics multipliers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "max_tier", "categories"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "max_tier": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "categories": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description", "effect", "unit", "tier_step", "base_cost", "cost_growth"],
+        "properties": {
+          "id": { "enum": ["engine", "turbo", "body", "wheels", "paint"] },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "effect": { "enum": ["power_multiplier", "torque_multiplier", "downforce_multiplier", "grip_multiplier", "livery_variant"] },
+          "unit": { "enum": ["percent", "coefficient", "none"] },
+          "tier_step": { "type": "number", "minimum": 0.01 },
+          "base_cost": { "type": "integer", "minimum": 0 },
+          "cost_growth": { "type": "number", "minimum": 1.0 }
+        }
+      }
+    }
+  }
+}

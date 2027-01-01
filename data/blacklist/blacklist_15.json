@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "ladder_id": "blacklist_15",
+  "entries": [
+    {
+      "rank": 15,
+      "name": "Tarek Hassan",
+      "alias": "Gravel",
+      "car_id": "raptor_rx8_apex",
+      "livery_preset": "graphite_orange",
+      "traits": [
+        "Sprinter",
+        "Rough"
+      ],
+      "wins_required": 3,
+      "bounty_required": 20000,
+      "portrait_path": "res://assets/portraits/blacklist_15.png",
+      "bio": "Ex-dirt track brawler who brakes late and never lifts on gravel."
+    },
+    {
+      "rank": 14,
+      "name": "Nadia Karim",
+      "alias": "Ash",
+      "car_id": "ironclad_musta_gt",
+      "livery_preset": "slate_white",
+      "traits": [
+        "Drifter",
+        "Technical"
+      ],
+      "wins_required": 4,
+      "bounty_required": 50000,
+      "portrait_path": "res://assets/portraits/blacklist_14.png",
+      "bio": "Smooth hands, patient lines, punishes anyone who overcooks a corner."
+    },
+    {
+      "rank": 13,
+      "name": "Marcus Boyd",
+      "alias": "Riptide",
+      "car_id": "kuro_s15_spec_r",
+      "livery_preset": "slate_storm",
+      "traits": [
+        "Circuit",
+        "Aggressive"
+      ],
+      "wins_required": 5,
+      "bounty_required": 90000,
+      "portrait_path": "res://assets/portraits/blacklist_13.png",
+      "bio": "Harbour circuit specialist who owns every apex on the waterfront."
+    },
+    {
+      "rank": 12,
+      "name": "Yuki Tanaka",
+      "alias": "Sparrow",
+      "car_id": "kuroki_supra_rz",
+      "livery_preset": "graphite_white",
+      "traits": [
+        "Technical",
+        "Drifter"
+      ],
+      "wins_required": 6,
+      "bounty_required": 140000,
+      "portrait_path": "res://assets/portraits/blacklist_12.png",
+      "bio": "Lightweight tuning wizard; wins with momentum, not horsepower."
+    },
+    {
+      "rank": 11,
+      "name": "Dante Cole",
+      "alias": "Backdraft",
+      "car_id": "valkyr_rs9",
+      "livery_preset": "granite_red",
+      "traits": [
+        "Sprinter",
+        "Rough"
+      ],
+      "wins_required": 8,
+      "bounty_required": 200000,
+      "portrait_path": "res://assets/portraits/blacklist_11.png",
+      "bio": "Straight-line bully in a big-torque muscle car."
+    },
+    {
+      "rank": 10,
+      "name": "Priya Raman",
+      "alias": "Undertow",
+      "car_id": "hoshi_r34_gtz",
+      "livery_preset": "midnight_teal",
+      "traits": [
+        "Circuit",
+        "Endurance"
+      ],
+      "wins_required": 10,
+      "bounty_required": 280000,
+      "portrait_path": "res://assets/portraits/blacklist_10.png",
+      "bio": "Never makes a mistake; wins by wearing rivals down."
+    },
+    {
+      "rank": 9,
+      "name": "Elias Novak",
+      "alias": "Ironjaw",
+      "car_id": "valenza_911_gt3x",
+      "livery_preset": "chalk_gold",
+      "traits": [
+        "Blocker",
+        "Rough"
+      ],
+      "wins_required": 12,
+      "bounty_required": 380000,
+      "portrait_path": "res://assets/portraits/blacklist_9.png",
+      "bio": "Runs interference and leans on anyone who tries a pass."
+    },
+    {
+      "rank": 8,
+      "name": "Sofia Marchetti",
+      "alias": "Vesper",
+      "car_id": "valkyr_rs9",
+      "livery_preset": "slate_storm",
+      "traits": [
+        "Circuit",
+        "Technical"
+      ],
+      "wins_required": 14,
+      "bounty_required": 500000,
+      "portrait_path": "res://assets/portraits/blacklist_8.png",
+      "bio": "Track-day perfectionist with surgically clean lines."
+    },
+    {
+      "rank": 7,
+      "name": "Kenji Aoyama",
+      "alias": "Nightline",
+      "car_id": "hoshi_r34_gtz",
+      "livery_preset": "granite_red",
+      "traits": [
+        "Sprinter",
+        "Showoff"
+      ],
+      "wins_required": 17,
+      "bounty_required": 650000,
+      "portrait_path": "res://assets/portraits/blacklist_7.png",
+      "bio": "Highway phantom who lives in the top of the rev range."
+    },
+    {
+      "rank": 6,
+      "name": "Amara Okafor",
+      "alias": "Static",
+      "car_id": "kuroki_supra_rz",
+      "livery_preset": "graphite_white",
+      "traits": [
+        "Drifter",
+        "Cheater"
+      ],
+      "wins_required": 20,
+      "bounty_required": 850000,
+      "portrait_path": "res://assets/portraits/blacklist_6.png",
+      "bio": "Drift queen whose angles look impossible until you see the tyre marks."
+    },
+    {
+      "rank": 5,
+      "name": "Rhys Callahan",
+      "alias": "Copperhead",
+      "car_id": "valenza_911_gt3x",
+      "livery_preset": "chalk_gold",
+      "traits": [
+        "Aggressive",
+        "Sprinter"
+      ],
+      "wins_required": 24,
+      "bounty_required": 1100000,
+      "portrait_path": "res://assets/portraits/blacklist_5.png",
+      "bio": "Industrial-district champion with zero patience for slower traffic."
+    },
+    {
+      "rank": 4,
+      "name": "Lena Varga",
+      "alias": "Whiteout",
+      "car_id": "stratos_gallardo_lpv",
+      "livery_preset": "pearl_black",
+      "traits": [
+        "Technical",
+        "Circuit"
+      ],
+      "wins_required": 28,
+      "bounty_required": 1400000,
+      "portrait_path": "res://assets/portraits/blacklist_4.png",
+      "bio": "Ice-cold professional; the cleanest racer on the ladder."
+    },
+    {
+      "rank": 3,
+      "name": "Tobias Roarke",
+      "alias": "Crosswind",
+      "car_id": "valenza_911_gt3x",
+      "livery_preset": "chalk_gold",
+      "traits": [
+        "Cheater",
+        "Blocker"
+      ],
+      "wins_required": 34,
+      "bounty_required": 1800000,
+      "portrait_path": "res://assets/portraits/blacklist_3.png",
+      "bio": "Plays dirty at every corner and knows the shortcuts."
+    },
+    {
+      "rank": 2,
+      "name": "Mira Solano",
+      "alias": "Redline",
+      "car_id": "solstice_f40r",
+      "livery_preset": "rosso_muted",
+      "traits": [
+        "Circuit",
+        "Aggressive"
+      ],
+      "wins_required": 42,
+      "bounty_required": 2300000,
+      "portrait_path": "res://assets/portraits/blacklist_2.png",
+      "bio": "The ladder's second in command; fast everywhere, ruthless in traffic."
+    },
+    {
+      "rank": 1,
+      "name": "Adam Vance",
+      "alias": "Zero",
+      "car_id": "bram_r3_gt",
+      "livery_preset": "hero_black_gold",
+      "traits": [
+        "Circuit",
+        "Sprinter",
+        "Technical"
+      ],
+      "wins_required": 60,
+      "bounty_required": 3200000,
+      "portrait_path": "res://assets/portraits/blacklist_1.png",
+      "bio": "Undisputed king of the Blacklist. Drives the Bram R3 GT Hero Spec."
+    }
+  ]
+}

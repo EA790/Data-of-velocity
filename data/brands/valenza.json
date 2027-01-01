@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "valenza",
+  "name": "Valenza",
+  "origin": "Italy",
+  "founded": 1948,
+  "tagline": "Precision at speed.",
+  "emblem": {
+    "shape": "shield",
+    "primary_color": "#3B2F2A",
+    "accent_color": "#D6B26E"
+  }
+}

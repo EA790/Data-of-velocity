@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "id": "stratos_gallardo_lpv",
+  "brand_id": "stratos",
+  "name": "Stratos Gallardo LP-V",
+  "car_class": "Super",
+  "drivetrain": "AWD",
+  "price": 175000,
+  "unlock": {
+    "type": "blacklist",
+    "blacklist_rank": 12
+  },
+  "tags": [
+    "super",
+    "awd",
+    "wedge"
+  ],
+  "model": {
+    "glb_path": "res://assets/models/cars/stratos_gallardo_lpv.glb",
+    "livery_preset": "pearl_black",
+    "available": false,
+    "lod_bias": 1.0
+  },
+  "performance": {
+    "power_hp": 520,
+    "torque_nm": 540,
+    "redline_rpm": 8200,
+    "top_speed_kph": 325,
+    "zero_to_100_s": 3.9
+  },
+  "physics": {
+    "mass_kg": 1520,
+    "center_of_mass_y": -0.16,
+    "suspension": {
+      "rest_length": 0.25,
+      "stiffness": 62000,
+      "damper": 5000,
+      "max_travel": 0.13
+    },
+    "wheels": {
+      "radius": 0.35,
+      "front_track": 1.63,
+      "rear_track": 1.62,
+      "axle_z_front": -1.31,
+      "axle_z_rear": 1.31,
+      "wheel_mount_y": 0.56
+    },
+    "tire": {
+      "grip_front": 1.8,
+      "grip_rear": 1.78,
+      "cornering_stiffness": 10.6,
+      "rolling_resistance": 0.018
+    },
+    "steering": {
+      "max_angle_deg": 33.0,
+      "high_speed_angle_deg": 8.5,
+      "steer_rate": 4.9,
+      "return_rate": 6.8
+    },
+    "engine": {
+      "idle_rpm": 1050,
+      "redline_rpm": 8200,
+      "torque_curve": [
+        [
+          900,
+          297
+        ],
+        [
+          1800,
+          421
+        ],
+        [
+          3200,
+          513
+        ],
+        [
+          4800,
+          540
+        ],
+        [
+          6200,
+          508
+        ],
+        [
+          7400,
+          459
+        ],
+        [
+          8200,
+          400
+        ]
+      ],
+      "final_drive": 3.6,
+      "gear_ratios": [
+        3.31,
+        2.09,
+        1.52,
+        1.18,
+        0.94,
+        0.8
+      ],
+      "shift_time": 0.11,
+      "efficiency": 0.91
+    },
+    "brakes": {
+      "max_torque": 2650,
+      "bias_front": 0.65,
+      "handbrake_torque": 1700
+    },
+    "aero": {
+      "drag_coefficient": 0.33,
+      "frontal_area": 2.06,
+      "downforce_coefficient": 1.7
+    },
+    "nitro": {
+      "extra_torque_nm": 320,
+      "capacity": 1.0,
+      "drain_per_sec": 0.22,
+      "recharge_per_sec": 0.036,
+      "min_speed_kph": 40
+    }
+  },
+  "camera": {
+    "third_person_distance": 5.3,
+    "third_person_height": 1.38,
+    "third_person_fov": 68.0,
+    "cockpit_fov": 79.0,
+    "eye_offset": [
+      -0.31,
+      0.9,
+      -0.05
+    ]
+  }
+}

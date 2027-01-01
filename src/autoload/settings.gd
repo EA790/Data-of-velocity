@@ -1,0 +1,110 @@
+extends Node
+## Settings — presentation settings controller (audio, controls, interface, camera).
+##
+## Stored in user://settings.cfg. Graphics tiers live in GraphicsConfig (same file,
+## [graphics] section). Every change emits `changed(key, value)` so open menus and
+## the FPS monitor update live.
+
+signal changed(key: StringName, value: Variant)
+
+const CONFIG_PATH := "user://settings.cfg"
+const FPS_MONITOR_MODES: Array[StringName] = [&"off", &"simple", &"advanced", &"detailed"]
+const FPS_MONITOR_LABELS: Array[String] = ["Off", "Simple", "Advanced", "Detailed"]
+
+## key -> [section, default value, min, max] (min/max only used for numeric keys)
+const DEFAULTS: Dictionary = {
+	&"audio/master": ["audio", 0.85, 0.0, 1.0],
+	&"audio/music": ["audio", 0.7, 0.0, 1.0],
+	&"audio/engine": ["audio", 0.9, 0.0, 1.0],
+	&"audio/sfx": ["audio", 0.85, 0.0, 1.0],
+	&"audio/ui": ["audio", 0.8, 0.0, 1.0],
+	&"controls/steer_sensitivity": ["controls", 1.0, 0.3, 2.0],
+	&"controls/invert_free_look_y": ["controls", false, 0, 0],
+	&"controls/camera_shake": ["controls", 0.6, 0.0, 1.0],
+	&"interface/fps_monitor_mode": ["interface", 1, 0, 3],
+	&"interface/fps_monitor_enabled": ["interface", true, 0, 0],
+	&"interface/show_hud": ["interface", true, 0, 0],
+	&"interface/hud_scale": ["interface", 1.0, 0.7, 1.5],
+	&"interface/units_metric": ["interface", true, 0, 0],
+}
+
+var _cfg := ConfigFile.new()
+var _cache: Dictionary = {}
+
+
+func _ready() -> void:
+	_cfg.load(CONFIG_PATH)
+	for key: StringName in DEFAULTS:
+		_cache[key] = _read_key(key)
+
+
+func _read_key(key: StringName) -> Variant:
+	var def: Array = DEFAULTS[key]
+	var value: Variant = _cfg.get_value(def[0], String(key).get_slice("/", 1), def[1])
+	match typeof(def[1]):
+		TYPE_BOOL:
+			return bool(value)
+		TYPE_INT:
+			return clampi(int(value), int(def[2]), int(def[3]))
+		TYPE_FLOAT:
+			return clampf(float(value), float(def[2]), float(def[3]))
+	return value
+
+
+func _write_key(key: StringName, value: Variant) -> void:
+	var def: Array = DEFAULTS[key]
+	_cfg.set_value(def[0], String(key).get_slice("/", 1), value)
+
+
+func get_value(key: StringName) -> Variant:
+	if _cache.has(key):
+		return _cache[key]
+	var def: Variant = DEFAULTS.get(key, null)
+	return def[1] if def != null else null
+
+
+func set_value(key: StringName, value: Variant) -> void:
+	if not DEFAULTS.has(key):
+		push_warning("Settings: unknown key '%s'" % key)
+		return
+	var def: Array = DEFAULTS[key]
+	var coerced: Variant = value
+	match typeof(def[1]):
+		TYPE_BOOL:
+			coerced = bool(value)
+		TYPE_INT:
+			coerced = clampi(int(value), int(def[2]), int(def[3]))
+		TYPE_FLOAT:
+			coerced = clampf(float(value), float(def[2]), float(def[3]))
+	if _cache.get(key) == coerced:
+		return
+	_cache[key] = coerced
+	_write_key(key, coerced)
+	_cfg.save(CONFIG_PATH)
+	changed.emit(key, coerced)
+	_apply_side_effects(key)
+
+
+func _apply_side_effects(key: StringName) -> void:
+	if String(key).begins_with("audio/") and has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").call(&"apply_volumes")
+
+
+func get_fps_monitor_mode() -> int:
+	if not bool(get_value(&"interface/fps_monitor_enabled")):
+		return 0
+	return int(get_value(&"interface/fps_monitor_mode"))
+
+
+func set_fps_monitor_mode(mode: int) -> void:
+	set_value(&"interface/fps_monitor_mode", clampi(mode, 0, 3))
+	set_value(&"interface/fps_monitor_enabled", mode > 0)
+
+
+func fps_monitor_label(mode: int) -> String:
+	return FPS_MONITOR_LABELS[clampi(mode, 0, FPS_MONITOR_LABELS.size() - 1)]
+
+
+func reset_to_defaults() -> void:
+	for key: StringName in DEFAULTS:
+		set_value(key, DEFAULTS[key][1])

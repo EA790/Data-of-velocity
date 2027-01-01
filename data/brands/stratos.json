@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "stratos",
+  "name": "Stratos",
+  "origin": "Italy",
+  "founded": 1963,
+  "tagline": "Wedges made for velocity.",
+  "emblem": {
+    "shape": "chevron",
+    "primary_color": "#2C2F33",
+    "accent_color": "#C9A14A"
+  }
+}

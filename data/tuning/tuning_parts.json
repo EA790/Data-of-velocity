@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "max_tier": 5,
+  "categories": [
+    {
+      "id": "engine",
+      "name": "Engine",
+      "description": "Intake, cams and ECU. Raises peak power and redline.",
+      "effect": "power_multiplier",
+      "unit": "percent",
+      "tier_step": 0.05,
+      "base_cost": 2500,
+      "cost_growth": 1.6
+    },
+    {
+      "id": "turbo",
+      "name": "Turbo",
+      "description": "Forced induction. Big torque gains, slightly slower spool.",
+      "effect": "torque_multiplier",
+      "unit": "percent",
+      "tier_step": 0.06,
+      "base_cost": 3200,
+      "cost_growth": 1.65
+    },
+    {
+      "id": "body",
+      "name": "Body",
+      "description": "Aero kit and weight reduction. More downforce and lighter panels.",
+      "effect": "downforce_multiplier",
+      "unit": "percent",
+      "tier_step": 0.07,
+      "base_cost": 2800,
+      "cost_growth": 1.55
+    },
+    {
+      "id": "wheels",
+      "name": "Wheels",
+      "description": "Tyres and lightweight rims. More grip in every surface.",
+      "effect": "grip_multiplier",
+      "unit": "percent",
+      "tier_step": 0.04,
+      "base_cost": 1800,
+      "cost_growth": 1.5
+    },
+    {
+      "id": "paint",
+      "name": "Paint",
+      "description": "Livery presets. Cosmetic only; no performance change.",
+      "effect": "livery_variant",
+      "unit": "none",
+      "tier_step": 1.0,
+      "base_cost": 1200,
+      "cost_growth": 1.4
+    }
+  ]
+}

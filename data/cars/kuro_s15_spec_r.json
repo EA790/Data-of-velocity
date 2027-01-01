@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "id": "kuro_s15_spec_r",
+  "brand_id": "kuro",
+  "name": "Kuro S15 Spec-R",
+  "car_class": "Tuner",
+  "drivetrain": "RWD",
+  "price": 24000,
+  "unlock": {
+    "type": "blacklist",
+    "blacklist_rank": 3
+  },
+  "tags": [
+    "drift",
+    "jdm",
+    "coupe"
+  ],
+  "model": {
+    "glb_path": "res://assets/models/cars/kuro_s15_spec_r.glb",
+    "livery_preset": "slate_storm",
+    "available": false,
+    "lod_bias": 1.0
+  },
+  "performance": {
+    "power_hp": 250,
+    "torque_nm": 275,
+    "redline_rpm": 7500,
+    "top_speed_kph": 235,
+    "zero_to_100_s": 5.5
+  },
+  "physics": {
+    "mass_kg": 1240,
+    "center_of_mass_y": -0.2,
+    "suspension": {
+      "rest_length": 0.28,
+      "stiffness": 44000,
+      "damper": 3600,
+      "max_travel": 0.16
+    },
+    "wheels": {
+      "radius": 0.32,
+      "front_track": 1.49,
+      "rear_track": 1.5,
+      "axle_z_front": -1.275,
+      "axle_z_rear": 1.325,
+      "wheel_mount_y": 0.5
+    },
+    "tire": {
+      "grip_front": 1.55,
+      "grip_rear": 1.42,
+      "cornering_stiffness": 8.5,
+      "rolling_resistance": 0.018
+    },
+    "steering": {
+      "max_angle_deg": 36.0,
+      "high_speed_angle_deg": 10.0,
+      "steer_rate": 5.0,
+      "return_rate": 6.8
+    },
+    "engine": {
+      "idle_rpm": 900,
+      "redline_rpm": 7500,
+      "torque_curve": [
+        [
+          900,
+          96
+        ],
+        [
+          2000,
+          151
+        ],
+        [
+          3000,
+          242
+        ],
+        [
+          4200,
+          275
+        ],
+        [
+          5600,
+          267
+        ],
+        [
+          6800,
+          242
+        ],
+        [
+          7500,
+          209
+        ]
+      ],
+      "final_drive": 4.08,
+      "gear_ratios": [
+        3.32,
+        2.06,
+        1.31,
+        1.0,
+        0.76,
+        0.63
+      ],
+      "shift_time": 0.18,
+      "efficiency": 0.86
+    },
+    "brakes": {
+      "max_torque": 1900,
+      "bias_front": 0.62,
+      "handbrake_torque": 1700
+    },
+    "aero": {
+      "drag_coefficient": 0.33,
+      "frontal_area": 1.95,
+      "downforce_coefficient": 0.35
+    },
+    "nitro": {
+      "extra_torque_nm": 200,
+      "capacity": 0.8,
+      "drain_per_sec": 0.24,
+      "recharge_per_sec": 0.03,
+      "min_speed_kph": 40
+    }
+  },
+  "camera": {
+    "third_person_distance": 5.2,
+    "third_person_height": 1.42,
+    "third_person_fov": 68.0,
+    "cockpit_fov": 78.0,
+    "eye_offset": [
+      -0.3,
+      0.92,
+      -0.05
+    ]
+  }
+}

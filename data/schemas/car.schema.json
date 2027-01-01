@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "velocity/car.schema.json",
+  "title": "Velocity car definition",
+  "description": "One file per car in data/cars/<id>.json. Consumed by BaseVehicle, the garage UI and the RaceManager. No stats are hardcoded in scripts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "brand_id", "name", "car_class", "drivetrain", "price", "model", "performance", "physics", "camera"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "brand_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "name": { "type": "string", "minLength": 2 },
+    "car_class": { "enum": ["Hero", "Tuner", "Muscle", "Street", "Sports", "Super"] },
+    "drivetrain": { "enum": ["FWD", "RWD", "AWD"] },
+    "price": { "type": "integer", "minimum": 0 },
+    "unlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["starter", "purchase", "blacklist", "reward"] },
+        "blacklist_rank": { "type": ["integer", "null"], "minimum": 1, "maximum": 15 }
+      }
+    },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["glb_path", "livery_preset"],
+      "properties": {
+        "glb_path": { "type": "string" },
+        "livery_preset": { "type": "string" },
+        "available": { "type": "boolean" },
+        "lod_bias": { "type": "number", "minimum": 0.5, "maximum": 3.0 }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["power_hp", "torque_nm", "redline_rpm", "top_speed_kph", "zero_to_100_s"],
+      "properties": {
+        "power_hp": { "type": "number", "minimum": 50 },
+        "torque_nm": { "type": "number", "minimum": 80 },
+        "redline_rpm": { "type": "integer", "minimum": 4000 },
+        "top_speed_kph": { "type": "number", "minimum": 120 },
+        "zero_to_100_s": { "type": "number", "minimum": 1.5 }
+      }
+    },
+    "physics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mass_kg", "center_of_mass_y", "suspension", "wheels", "tire", "steering", "engine", "brakes", "aero", "nitro"],
+      "properties": {
+        "mass_kg": { "type": "number", "minimum": 500, "maximum": 3000 },
+        "center_of_mass_y": { "type": "number", "minimum": -0.6, "maximum": 0.0 },
+        "suspension": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rest_length", "stiffness", "damper", "max_travel"],
+          "properties": {
+            "rest_length": { "type": "number", "minimum": 0.1, "maximum": 0.6 },
+            "stiffness": { "type": "number", "minimum": 5000 },
+            "damper": { "type": "number", "minimum": 200 },
+            "max_travel": { "type": "number", "minimum": 0.05, "maximum": 0.5 }
+          }
+        },
+        "wheels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["radius", "front_track", "rear_track", "axle_z_front", "axle_z_rear", "wheel_mount_y"],
+          "properties": {
+            "radius": { "type": "number", "minimum": 0.2, "maximum": 0.5 },
+            "front_track": { "type": "number", "minimum": 1.0 },
+            "rear_track": { "type": "number", "minimum": 1.0 },
+            "axle_z_front": { "type": "number", "maximum": -0.5 },
+            "axle_z_rear": { "type": "number", "minimum": 0.5 },
+            "wheel_mount_y": { "type": "number", "minimum": 0.1, "maximum": 0.8 }
+          }
+        },
+        "tire": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["grip_front", "grip_rear", "cornering_stiffness", "rolling_resistance"],
+          "properties": {
+            "grip_front": { "type": "number", "minimum": 0.6, "maximum": 2.4 },
+            "grip_rear": { "type": "number", "minimum": 0.6, "maximum": 2.4 },
+            "cornering_stiffness": { "type": "number", "minimum": 2.0, "maximum": 20.0 },
+            "rolling_resistance": { "type": "number", "minimum": 0.005, "maximum": 0.05 }
+          }
+        },
+        "steering": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_angle_deg", "high_speed_angle_deg", "steer_rate", "return_rate"],
+          "properties": {
+            "max_angle_deg": { "type": "number", "minimum": 10, "maximum": 45 },
+            "high_speed_angle_deg": { "type": "number", "minimum": 2, "maximum": 30 },
+            "steer_rate": { "type": "number", "minimum": 1.0, "maximum": 12.0 },
+            "return_rate": { "type": "number", "minimum": 1.0, "maximum": 14.0 }
+          }
+        },
+        "engine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["idle_rpm", "redline_rpm", "torque_curve", "final_drive", "gear_ratios", "shift_time", "efficiency"],
+          "properties": {
+            "idle_rpm": { "type": "integer", "minimum": 500 },
+            "redline_rpm": { "type": "integer", "minimum": 4000 },
+            "torque_curve": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 }
+            },
+            "final_drive": { "type": "number", "minimum": 1.5, "maximum": 6.0 },
+            "gear_ratios": { "type": "array", "minItems": 4, "maxItems": 7, "items": { "type": "number", "exclusiveMinimum": 0 } },
+            "shift_time": { "type": "number", "minimum": 0.05, "maximum": 0.8 },
+            "efficiency": { "type": "number", "minimum": 0.6, "maximum": 1.0 }
+          }
+        },
+        "brakes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_torque", "bias_front", "handbrake_torque"],
+          "properties": {
+            "max_torque": { "type": "number", "minimum": 500 },
+            "bias_front": { "type": "number", "minimum": 0.3, "maximum": 0.8 },
+            "handbrake_torque": { "type": "number", "minimum": 500 }
+          }
+        },
+        "aero": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["drag_coefficient", "frontal_area", "downforce_coefficient"],
+          "properties": {
+            "drag_coefficient": { "type": "number", "minimum": 0.15, "maximum": 0.8 },
+            "frontal_area": { "type": "number", "minimum": 1.0, "maximum": 3.0 },
+            "downforce_coefficient": { "type": "number", "minimum": 0.0, "maximum": 5.0 }
+          }
+        },
+        "nitro": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["extra_torque_nm", "capacity", "drain_per_sec", "recharge_per_sec", "min_speed_kph"],
+          "properties": {
+            "extra_torque_nm": { "type": "number", "minimum": 50 },
+            "capacity": { "type": "number", "minimum": 0.2, "maximum": 2.0 },
+            "drain_per_sec": { "type": "number", "minimum": 0.05 },
+            "recharge_per_sec": { "type": "number", "minimum": 0.0 },
+            "min_speed_kph": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["third_person_distance", "third_person_height", "third_person_fov", "cockpit_fov", "eye_offset"],
+      "properties": {
+        "third_person_distance": { "type": "number", "minimum": 3.0, "maximum": 9.0 },
+        "third_person_height": { "type": "number", "minimum": 0.5, "maximum": 3.0 },
+        "third_person_fov": { "type": "number", "minimum": 45, "maximum": 90 },
+        "cockpit_fov": { "type": "number", "minimum": 55, "maximum": 100 },
+        "eye_offset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+      }
+    }
+  }
+}

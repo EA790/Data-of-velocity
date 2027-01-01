@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "bram_r3_gt",
+  "brand_id": "bram",
+  "name": "Bram R3 GT",
+  "car_class": "Hero",
+  "drivetrain": "RWD",
+  "price": 0,
+  "unlock": {
+    "type": "starter",
+    "blacklist_rank": null
+  },
+  "tags": [
+    "hero",
+    "gt",
+    "widebody",
+    "native_model"
+  ],
+  "model": {
+    "glb_path": "res://assets/models/cars/bram_r3_gt.glb",
+    "livery_preset": "hero_black_gold",
+    "available": true,
+    "lod_bias": 1.0
+  },
+  "performance": {
+    "power_hp": 450,
+    "torque_nm": 500,
+    "redline_rpm": 8200,
+    "top_speed_kph": 305,
+    "zero_to_100_s": 4.1
+  },
+  "physics": {
+    "mass_kg": 1270,
+    "center_of_mass_y": -0.16,
+    "suspension": {
+      "rest_length": 0.3,
+      "stiffness": 52000,
+      "damper": 4300,
+      "max_travel": 0.16
+    },
+    "wheels": {
+      "radius": 0.34,
+      "front_track": 1.61,
+      "rear_track": 1.63,
+      "axle_z_front": -1.3655,
+      "axle_z_rear": 1.3655,
+      "wheel_mount_y": 0.52
+    },
+    "tire": {
+      "grip_front": 1.72,
+      "grip_rear": 1.62,
+      "cornering_stiffness": 9.5,
+      "rolling_resistance": 0.018
+    },
+    "steering": {
+      "max_angle_deg": 34.0,
+      "high_speed_angle_deg": 9.0,
+      "steer_rate": 4.8,
+      "return_rate": 6.5
+    },
+    "engine": {
+      "idle_rpm": 950,
+      "redline_rpm": 8200,
+      "torque_curve": [
+        [
+          900,
+          275
+        ],
+        [
+          1800,
+          390
+        ],
+        [
+          3200,
+          475
+        ],
+        [
+          4800,
+          500
+        ],
+        [
+          6200,
+          470
+        ],
+        [
+          7400,
+          425
+        ],
+        [
+          8200,
+          370
+        ]
+      ],
+      "final_drive": 3.64,
+      "gear_ratios": [
+        3.2,
+        2.1,
+        1.52,
+        1.18,
+        0.97,
+        0.82
+      ],
+      "shift_time": 0.16,
+      "efficiency": 0.88
+    },
+    "brakes": {
+      "max_torque": 2400,
+      "bias_front": 0.64,
+      "handbrake_torque": 1800
+    },
+    "aero": {
+      "drag_coefficient": 0.34,
+      "frontal_area": 2.05,
+      "downforce_coefficient": 1.45
+    },
+    "nitro": {
+      "extra_torque_nm": 280,
+      "capacity": 1.0,
+      "drain_per_sec": 0.22,
+      "recharge_per_sec": 0.035,
+      "min_speed_kph": 40
+    }
+  },
+  "camera": {
+    "third_person_distance": 5.6,
+    "third_person_height": 1.55,
+    "third_person_fov": 68.0,
+    "cockpit_fov": 78.0,
+    "eye_offset": [
+      -0.34,
+      0.98,
+      -0.1
+    ]
+  }
+}

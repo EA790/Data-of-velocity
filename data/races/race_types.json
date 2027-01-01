@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "race_types": [
+    {
+      "id": "circuit",
+      "name": "Circuit",
+      "description": "Closed loop, laps against a grid of rivals. First across the line wins.",
+      "opponents": 5,
+      "rules": {
+        "laps": 3,
+        "checkpoints": 8,
+        "elimination": false,
+        "score_metric": "position",
+        "time_limit_s": null
+      }
+    },
+    {
+      "id": "sprint",
+      "name": "Sprint",
+      "description": "Point-to-point dash on open roads. No second chances.",
+      "opponents": 4,
+      "rules": {
+        "laps": null,
+        "checkpoints": 5,
+        "elimination": false,
+        "score_metric": "time",
+        "time_limit_s": null
+      }
+    },
+    {
+      "id": "drift",
+      "name": "Drift Trial",
+      "description": "Scored on angle, speed and line through a marked drift section.",
+      "opponents": 0,
+      "rules": {
+        "laps": 1,
+        "checkpoints": 2,
+        "elimination": false,
+        "score_metric": "drift_points",
+        "time_limit_s": 120
+      }
+    },
+    {
+      "id": "free_roam",
+      "name": "Free Roam",
+      "description": "Open world between cities with speed traps, zones, danger signs and skill chains.",
+      "opponents": 0,
+      "rules": {
+        "laps": null,
+        "checkpoints": null,
+        "elimination": false,
+        "score_metric": "none",
+        "time_limit_s": null
+      }
+    }
+  ],
+  "free_roam_activities": [
+    {
+      "id": "speed_trap",
+      "name": "Speed Trap",
+      "description": "Hit the trap as fast as possible. One shot, record stored.",
+      "unit": "km/h"
+    },
+    {
+      "id": "speed_zone",
+      "name": "Speed Zone",
+      "description": "Average speed across a timed section of road.",
+      "unit": "km/h"
+    },
+    {
+      "id": "drift_zone",
+      "name": "Drift Zone",
+      "description": "Chain drifts for the highest score before the exit line.",
+      "unit": "pts"
+    },
+    {
+      "id": "danger_sign",
+      "name": "Danger Sign",
+      "description": "Launch off the ramp and score on distance and style.",
+      "unit": "m"
+    },
+    {
+      "id": "skill_chain",
+      "name": "Skill Chain",
+      "description": "Link near-misses, drift, air and clean driving into one chain multiplier.",
+      "unit": "chain"
+    },
+    {
+      "id": "photo_mode",
+      "name": "Photo Mode",
+      "description": "Freeze time and frame a shot with depth of field and filters.",
+      "unit": "shots"
+    }
+  ]
+}

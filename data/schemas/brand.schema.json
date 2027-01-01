@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "velocity/brand.schema.json",
+  "title": "Velocity fictional brand",
+  "description": "One file per brand in data/brands/<id>.json. Brands are fictional; emblems are simple geometric marks generated from these colours.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "name", "origin", "founded", "tagline", "emblem"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "name": { "type": "string", "minLength": 2 },
+    "origin": { "type": "string", "minLength": 2 },
+    "founded": { "type": "integer", "minimum": 1850, "maximum": 2026 },
+    "tagline": { "type": "string" },
+    "emblem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shape", "primary_color", "accent_color"],
+      "properties": {
+        "shape": { "enum": ["shield", "chevron", "ring", "triple_star", "wing", "hexagon", "stripe", "diamond", "arc", "spoke"] },
+        "primary_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "accent_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
+    }
+  }
+}

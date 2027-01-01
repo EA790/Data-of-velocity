@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "velocity/race.schema.json",
+  "title": "Velocity race definitions",
+  "description": "data/races/race_types.json — the race formats the RaceManager can build from event data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "race_types", "free_roam_activities"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "race_types": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description", "opponents", "rules"],
+        "properties": {
+          "id": { "enum": ["circuit", "sprint", "drift", "free_roam"] },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "opponents": { "type": "integer", "minimum": 0, "maximum": 7 },
+          "rules": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["laps", "checkpoints", "elimination", "score_metric", "time_limit_s"],
+            "properties": {
+              "laps": { "type": ["integer", "null"], "minimum": 1 },
+              "checkpoints": { "type": ["integer", "null"], "minimum": 1 },
+              "elimination": { "type": "boolean" },
+              "score_metric": { "enum": ["position", "time", "drift_points", "none"] },
+              "time_limit_s": { "type": ["number", "null"], "minimum": 10 }
+            }
+          }
+        }
+      }
+    },
+    "free_roam_activities": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description", "unit"],
+        "properties": {
+          "id": { "enum": ["speed_trap", "speed_zone", "drift_zone", "danger_sign", "skill_chain", "photo_mode"] },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      }
+    }
+  }
+}

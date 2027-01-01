@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "id": "valenza_911_gt3x",
+  "brand_id": "valenza",
+  "name": "Valenza 911 GT3-X",
+  "car_class": "Sports",
+  "drivetrain": "RWD",
+  "price": 96000,
+  "unlock": {
+    "type": "blacklist",
+    "blacklist_rank": 13
+  },
+  "tags": [
+    "track",
+    "rear_engine",
+    "precision"
+  ],
+  "model": {
+    "glb_path": "res://assets/models/cars/valenza_911_gt3x.glb",
+    "livery_preset": "chalk_gold",
+    "available": false,
+    "lod_bias": 1.0
+  },
+  "performance": {
+    "power_hp": 415,
+    "torque_nm": 430,
+    "redline_rpm": 8400,
+    "top_speed_kph": 310,
+    "zero_to_100_s": 4.0
+  },
+  "physics": {
+    "mass_kg": 1395,
+    "center_of_mass_y": -0.19,
+    "suspension": {
+      "rest_length": 0.26,
+      "stiffness": 58000,
+      "damper": 4600,
+      "max_travel": 0.14
+    },
+    "wheels": {
+      "radius": 0.345,
+      "front_track": 1.54,
+      "rear_track": 1.56,
+      "axle_z_front": -1.26,
+      "axle_z_rear": 1.27,
+      "wheel_mount_y": 0.55
+    },
+    "tire": {
+      "grip_front": 1.78,
+      "grip_rear": 1.76,
+      "cornering_stiffness": 10.2,
+      "rolling_resistance": 0.018
+    },
+    "steering": {
+      "max_angle_deg": 33.0,
+      "high_speed_angle_deg": 8.8,
+      "steer_rate": 4.8,
+      "return_rate": 6.6
+    },
+    "engine": {
+      "idle_rpm": 1000,
+      "redline_rpm": 8400,
+      "torque_curve": [
+        [
+          900,
+          237
+        ],
+        [
+          1800,
+          335
+        ],
+        [
+          3200,
+          408
+        ],
+        [
+          4800,
+          430
+        ],
+        [
+          6200,
+          404
+        ],
+        [
+          7400,
+          366
+        ],
+        [
+          8400,
+          318
+        ]
+      ],
+      "final_drive": 3.89,
+      "gear_ratios": [
+        3.62,
+        2.19,
+        1.62,
+        1.27,
+        1.03,
+        0.84
+      ],
+      "shift_time": 0.12,
+      "efficiency": 0.9
+    },
+    "brakes": {
+      "max_torque": 2500,
+      "bias_front": 0.66,
+      "handbrake_torque": 1700
+    },
+    "aero": {
+      "drag_coefficient": 0.31,
+      "frontal_area": 1.98,
+      "downforce_coefficient": 1.85
+    },
+    "nitro": {
+      "extra_torque_nm": 260,
+      "capacity": 1.0,
+      "drain_per_sec": 0.22,
+      "recharge_per_sec": 0.035,
+      "min_speed_kph": 40
+    }
+  },
+  "camera": {
+    "third_person_distance": 5.2,
+    "third_person_height": 1.4,
+    "third_person_fov": 68.0,
+    "cockpit_fov": 79.0,
+    "eye_offset": [
+      -0.3,
+      0.93,
+      -0.05
+    ]
+  }
+}

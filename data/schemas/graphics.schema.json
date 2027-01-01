@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "velocity/graphics.schema.json",
+  "title": "Velocity graphics presets",
+  "description": "data/graphics/graphics_presets.json — quality tiers applied by the GraphicsConfig autoload. The renderer itself never changes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "default_mobile", "default_desktop", "tiers", "presets"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "default_mobile": { "enum": ["low", "medium", "high", "ultra", "custom"] },
+    "default_desktop": { "enum": ["low", "medium", "high", "ultra", "custom"] },
+    "tiers": { "type": "array", "minItems": 5, "items": { "enum": ["low", "medium", "high", "ultra", "custom"] } },
+    "presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low", "medium", "high", "ultra"],
+      "properties": {
+        "low": { "$ref": "#/$defs/preset" },
+        "medium": { "$ref": "#/$defs/preset" },
+        "high": { "$ref": "#/$defs/preset" },
+        "ultra": { "$ref": "#/$defs/preset" }
+      }
+    }
+  },
+  "$defs": {
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["render_scale", "reflections", "shadows", "shadow_distance_m", "ao", "aa", "motion_blur", "particle_density", "texture_quality", "draw_distance_m", "mirror_quality"],
+      "properties": {
+        "render_scale": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "reflections": { "enum": ["off", "low", "medium", "high"] },
+        "shadows": { "enum": ["off", "low", "medium", "high"] },
+        "shadow_distance_m": { "type": "number", "minimum": 10, "maximum": 200 },
+        "ao": { "type": "boolean" },
+        "aa": { "enum": ["off", "fxaa", "msaa2x", "msaa4x"] },
+        "motion_blur": { "type": "boolean" },
+        "particle_density": { "type": "number", "minimum": 0.1, "maximum": 2.0 },
+        "texture_quality": { "enum": ["low", "medium", "high", "ultra"] },
+        "draw_distance_m": { "type": "number", "minimum": 100, "maximum": 2000 },
+        "mirror_quality": { "enum": ["off", "low", "medium", "high"] }
+      }
+    }
+  }
+}

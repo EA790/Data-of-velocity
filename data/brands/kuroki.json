@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "kuroki",
+  "name": "Kuroki",
+  "origin": "Japan",
+  "founded": 1937,
+  "tagline": "Six cylinders, no apology.",
+  "emblem": {
+    "shape": "stripe",
+    "primary_color": "#262626",
+    "accent_color": "#C0C4C8"
+  }
+}

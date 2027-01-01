@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "kuro",
+  "name": "Kuro",
+  "origin": "Japan",
+  "founded": 1964,
+  "tagline": "Small displacement, big ideas.",
+  "emblem": {
+    "shape": "diamond",
+    "primary_color": "#2B2B2E",
+    "accent_color": "#C9CDD2"
+  }
+}

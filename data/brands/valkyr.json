@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "valkyr",
+  "name": "Valkyr",
+  "origin": "Japan",
+  "founded": 1978,
+  "tagline": "Rally bred, street tuned.",
+  "emblem": {
+    "shape": "wing",
+    "primary_color": "#3A3F44",
+    "accent_color": "#B8452F"
+  }
+}

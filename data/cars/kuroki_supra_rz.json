@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "id": "kuroki_supra_rz",
+  "brand_id": "kuroki",
+  "name": "Kuroki Supra RZ",
+  "car_class": "Tuner",
+  "drivetrain": "RWD",
+  "price": 58000,
+  "unlock": {
+    "type": "blacklist",
+    "blacklist_rank": 10
+  },
+  "tags": [
+    "highway",
+    "jdm",
+    "turbo"
+  ],
+  "model": {
+    "glb_path": "res://assets/models/cars/kuroki_supra_rz.glb",
+    "livery_preset": "graphite_white",
+    "available": false,
+    "lod_bias": 1.0
+  },
+  "performance": {
+    "power_hp": 326,
+    "torque_nm": 450,
+    "redline_rpm": 7200,
+    "top_speed_kph": 265,
+    "zero_to_100_s": 4.9
+  },
+  "physics": {
+    "mass_kg": 1520,
+    "center_of_mass_y": -0.17,
+    "suspension": {
+      "rest_length": 0.3,
+      "stiffness": 52000,
+      "damper": 4000,
+      "max_travel": 0.17
+    },
+    "wheels": {
+      "radius": 0.33,
+      "front_track": 1.52,
+      "rear_track": 1.54,
+      "axle_z_front": -1.29,
+      "axle_z_rear": 1.29,
+      "wheel_mount_y": 0.53
+    },
+    "tire": {
+      "grip_front": 1.58,
+      "grip_rear": 1.48,
+      "cornering_stiffness": 8.8,
+      "rolling_resistance": 0.018
+    },
+    "steering": {
+      "max_angle_deg": 32.0,
+      "high_speed_angle_deg": 9.0,
+      "steer_rate": 4.4,
+      "return_rate": 6.2
+    },
+    "engine": {
+      "idle_rpm": 900,
+      "redline_rpm": 7200,
+      "torque_curve": [
+        [
+          900,
+          158
+        ],
+        [
+          2000,
+          248
+        ],
+        [
+          3000,
+          396
+        ],
+        [
+          4200,
+          450
+        ],
+        [
+          5600,
+          436
+        ],
+        [
+          6800,
+          396
+        ],
+        [
+          7200,
+          342
+        ]
+      ],
+      "final_drive": 3.13,
+      "gear_ratios": [
+        3.25,
+        1.95,
+        1.38,
+        1.0,
+        0.79,
+        0.61
+      ],
+      "shift_time": 0.16,
+      "efficiency": 0.87
+    },
+    "brakes": {
+      "max_torque": 2200,
+      "bias_front": 0.63,
+      "handbrake_torque": 1700
+    },
+    "aero": {
+      "drag_coefficient": 0.32,
+      "frontal_area": 2.0,
+      "downforce_coefficient": 0.65
+    },
+    "nitro": {
+      "extra_torque_nm": 260,
+      "capacity": 0.95,
+      "drain_per_sec": 0.22,
+      "recharge_per_sec": 0.034,
+      "min_speed_kph": 40
+    }
+  },
+  "camera": {
+    "third_person_distance": 5.5,
+    "third_person_height": 1.5,
+    "third_person_fov": 68.0,
+    "cockpit_fov": 78.0,
+    "eye_offset": [
+      -0.33,
+      0.96,
+      -0.05
+    ]
+  }
+}

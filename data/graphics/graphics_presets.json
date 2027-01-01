@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "default_mobile": "medium",
+  "default_desktop": "high",
+  "tiers": [
+    "low",
+    "medium",
+    "high",
+    "ultra",
+    "custom"
+  ],
+  "presets": {
+    "low": {
+      "render_scale": 0.75,
+      "reflections": "off",
+      "shadows": "low",
+      "shadow_distance_m": 45,
+      "ao": false,
+      "aa": "fxaa",
+      "motion_blur": false,
+      "particle_density": 0.5,
+      "texture_quality": "low",
+      "draw_distance_m": 400,
+      "mirror_quality": "off"
+    },
+    "medium": {
+      "render_scale": 0.85,
+      "reflections": "low",
+      "shadows": "medium",
+      "shadow_distance_m": 70,
+      "ao": true,
+      "aa": "fxaa",
+      "motion_blur": false,
+      "particle_density": 0.7,
+      "texture_quality": "medium",
+      "draw_distance_m": 600,
+      "mirror_quality": "low"
+    },
+    "high": {
+      "render_scale": 1.0,
+      "reflections": "medium",
+      "shadows": "high",
+      "shadow_distance_m": 110,
+      "ao": true,
+      "aa": "msaa2x",
+      "motion_blur": true,
+      "particle_density": 1.0,
+      "texture_quality": "high",
+      "draw_distance_m": 900,
+      "mirror_quality": "medium"
+    },
+    "ultra": {
+      "render_scale": 1.0,
+      "reflections": "high",
+      "shadows": "high",
+      "shadow_distance_m": 160,
+      "ao": true,
+      "aa": "msaa4x",
+      "motion_blur": true,
+      "particle_density": 1.5,
+      "texture_quality": "ultra",
+      "draw_distance_m": 1400,
+      "mirror_quality": "high"
+    }
+  }
+}

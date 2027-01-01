@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "raptor",
+  "name": "Raptor",
+  "origin": "Japan",
+  "founded": 1972,
+  "tagline": "Rotary obsession.",
+  "emblem": {
+    "shape": "arc",
+    "primary_color": "#24282C",
+    "accent_color": "#B8862B"
+  }
+}

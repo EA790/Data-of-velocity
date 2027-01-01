@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "id": "ironclad_musta_gt",
+  "brand_id": "ironclad",
+  "name": "Ironclad Musta-GT",
+  "car_class": "Muscle",
+  "drivetrain": "RWD",
+  "price": 30000,
+  "unlock": {
+    "type": "blacklist",
+    "blacklist_rank": 2
+  },
+  "tags": [
+    "muscle",
+    "v8",
+    "burnout"
+  ],
+  "model": {
+    "glb_path": "res://assets/models/cars/ironclad_musta_gt.glb",
+    "livery_preset": "graphite_orange",
+    "available": false,
+    "lod_bias": 1.0
+  },
+  "performance": {
+    "power_hp": 300,
+    "torque_nm": 440,
+    "redline_rpm": 6200,
+    "top_speed_kph": 245,
+    "zero_to_100_s": 5.1
+  },
+  "physics": {
+    "mass_kg": 1610,
+    "center_of_mass_y": -0.15,
+    "suspension": {
+      "rest_length": 0.32,
+      "stiffness": 50000,
+      "damper": 3800,
+      "max_travel": 0.18
+    },
+    "wheels": {
+      "radius": 0.335,
+      "front_track": 1.56,
+      "rear_track": 1.58,
+      "axle_z_front": -1.45,
+      "axle_z_rear": 1.45,
+      "wheel_mount_y": 0.55
+    },
+    "tire": {
+      "grip_front": 1.5,
+      "grip_rear": 1.46,
+      "cornering_stiffness": 8.2,
+      "rolling_resistance": 0.018
+    },
+    "steering": {
+      "max_angle_deg": 32.0,
+      "high_speed_angle_deg": 8.8,
+      "steer_rate": 4.2,
+      "return_rate": 6.0
+    },
+    "engine": {
+      "idle_rpm": 800,
+      "redline_rpm": 6200,
+      "torque_curve": [
+        [
+          900,
+          242
+        ],
+        [
+          1800,
+          343
+        ],
+        [
+          3200,
+          418
+        ],
+        [
+          4800,
+          440
+        ],
+        [
+          6200,
+          414
+        ]
+      ],
+      "final_drive": 3.55,
+      "gear_ratios": [
+        3.38,
+        2.0,
+        1.32,
+        1.0,
+        0.62
+      ],
+      "shift_time": 0.2,
+      "efficiency": 0.86
+    },
+    "brakes": {
+      "max_torque": 2150,
+      "bias_front": 0.64,
+      "handbrake_torque": 1900
+    },
+    "aero": {
+      "drag_coefficient": 0.38,
+      "frontal_area": 2.2,
+      "downforce_coefficient": 0.25
+    },
+    "nitro": {
+      "extra_torque_nm": 240,
+      "capacity": 0.9,
+      "drain_per_sec": 0.23,
+      "recharge_per_sec": 0.032,
+      "min_speed_kph": 40
+    }
+  },
+  "camera": {
+    "third_person_distance": 5.6,
+    "third_person_height": 1.55,
+    "third_person_fov": 68.0,
+    "cockpit_fov": 78.0,
+    "eye_offset": [
+      -0.34,
+      0.99,
+      -0.05
+    ]
+  }
+}

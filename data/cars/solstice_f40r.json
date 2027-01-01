@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "id": "solstice_f40r",
+  "brand_id": "solstice",
+  "name": "Solstice F40-R",
+  "car_class": "Super",
+  "drivetrain": "RWD",
+  "price": 225000,
+  "unlock": {
+    "type": "blacklist",
+    "blacklist_rank": 14
+  },
+  "tags": [
+    "super",
+    "rwd",
+    "progression"
+  ],
+  "model": {
+    "glb_path": "res://assets/models/cars/solstice_f40r.glb",
+    "livery_preset": "rosso_muted",
+    "available": false,
+    "lod_bias": 1.0
+  },
+  "performance": {
+    "power_hp": 490,
+    "torque_nm": 600,
+    "redline_rpm": 8600,
+    "top_speed_kph": 330,
+    "zero_to_100_s": 3.6
+  },
+  "physics": {
+    "mass_kg": 1420,
+    "center_of_mass_y": -0.2,
+    "suspension": {
+      "rest_length": 0.24,
+      "stiffness": 64000,
+      "damper": 5200,
+      "max_travel": 0.12
+    },
+    "wheels": {
+      "radius": 0.35,
+      "front_track": 1.64,
+      "rear_track": 1.63,
+      "axle_z_front": -1.32,
+      "axle_z_rear": 1.32,
+      "wheel_mount_y": 0.56
+    },
+    "tire": {
+      "grip_front": 1.86,
+      "grip_rear": 1.8,
+      "cornering_stiffness": 10.8,
+      "rolling_resistance": 0.018
+    },
+    "steering": {
+      "max_angle_deg": 33.0,
+      "high_speed_angle_deg": 8.5,
+      "steer_rate": 5.0,
+      "return_rate": 6.9
+    },
+    "engine": {
+      "idle_rpm": 1050,
+      "redline_rpm": 8600,
+      "torque_curve": [
+        [
+          900,
+          210
+        ],
+        [
+          2000,
+          330
+        ],
+        [
+          3000,
+          528
+        ],
+        [
+          4200,
+          600
+        ],
+        [
+          5600,
+          582
+        ],
+        [
+          6800,
+          528
+        ],
+        [
+          8600,
+          456
+        ]
+      ],
+      "final_drive": 3.42,
+      "gear_ratios": [
+        3.42,
+        2.15,
+        1.58,
+        1.24,
+        1.0,
+        0.82
+      ],
+      "shift_time": 0.1,
+      "efficiency": 0.91
+    },
+    "brakes": {
+      "max_torque": 2700,
+      "bias_front": 0.64,
+      "handbrake_torque": 1700
+    },
+    "aero": {
+      "drag_coefficient": 0.32,
+      "frontal_area": 2.04,
+      "downforce_coefficient": 2.05
+    },
+    "nitro": {
+      "extra_torque_nm": 340,
+      "capacity": 1.0,
+      "drain_per_sec": 0.22,
+      "recharge_per_sec": 0.036,
+      "min_speed_kph": 40
+    }
+  },
+  "camera": {
+    "third_person_distance": 5.3,
+    "third_person_height": 1.38,
+    "third_person_fov": 68.0,
+    "cockpit_fov": 79.0,
+    "eye_offset": [
+      -0.31,
+      0.9,
+      -0.05
+    ]
+  }
+}

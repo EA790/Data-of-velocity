@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "ironclad",
+  "name": "Ironclad",
+  "origin": "United States",
+  "founded": 1903,
+  "tagline": "Steel, torque and attitude.",
+  "emblem": {
+    "shape": "stripe",
+    "primary_color": "#1E2B3A",
+    "accent_color": "#8D99A6"
+  }
+}

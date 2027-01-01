@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "bram",
+  "name": "Bram",
+  "origin": "Germany",
+  "founded": 1917,
+  "tagline": "Engineering without compromise.",
+  "emblem": {
+    "shape": "shield",
+    "primary_color": "#1B2A4A",
+    "accent_color": "#D6B26E"
+  }
+}
