@@ -7,7 +7,7 @@
 #
 # Godot binary: $GODOT_BIN if set, else the project's tools/godot wrapper (pinned
 # 4.8-stable, fetched into ~/.cache/freecode-tools on first use).
-# Output: android/build/velocity.apk (arm64-v8a, package com.shutberry.velocity).
+# Output: android/apk/velocity.apk (arm64-v8a, package com.shutberry.velocity).
 #
 # Release signing (same variables the GitHub workflow passes in):
 #   ANDROID_KEYSTORE_BASE64     base64 of the release keystore (or use ANDROID_KEYSTORE_PATH)
@@ -20,7 +20,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(dirname "$here")"
-out="$here/build/velocity.apk"
+out="$here/apk/velocity.apk"
 preset="$here/export_presets.cfg"
 
 mode="auto"
@@ -67,7 +67,7 @@ if [ "$mode" = "auto" ]; then
   if [ -n "$keystore" ]; then mode="release"; else mode="debug"; fi
 fi
 
-mkdir -p "$here/build"
+mkdir -p "$here/apk"
 echo "android/build-apk.sh: godot=$godot mode=$mode out=$out"
 "$godot" --version 2>/dev/null | tail -1 || true
 
