@@ -32,14 +32,21 @@ wrapper fetches the pinned 4.8-stable build into `~/.cache/freecode-tools`.
 ## Run it on GitHub
 
 1. Move `android/build.yml` → `.github/workflows/build.yml` (pencil → edit the path → commit).
-2. Add the signing secrets under **Settings → Secrets and variables → Actions**:
+2. Optionally add release signing secrets under **Settings → Secrets and variables → Actions**:
    `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
-   `ANDROID_KEY_PASSWORD`. Without them the workflow still builds a debug-signed APK.
-3. Every push touching `android/`, `src/`, `data/`, `assets/`, `project.godot` or
-   `export_presets.cfg` rebuilds it; it also runs after a **Sync game source** mirror, on
-   `v*` tags (APK attached to the Release), and by hand from the Actions tab.
+   `ANDROID_KEY_PASSWORD`. With no secrets the workflow generates a debug keystore and
+   debug-signs the APK, so manual builds work out of the box.
+3. Run it from **Actions → Build Android APK → Run workflow** (choose `signing`: `auto`,
+   `debug` or `release`), or push a `v*` tag (`git tag v0.1.0 && git push origin v0.1.0`).
 
-Artifact: **velocity-apk** (`android/apk/velocity.apk`, 30 days).
+The runner sets up Temurin 17 and the Android SDK (`cmdline-tools`, `platform-tools`,
+`platforms;android-34`, `build-tools;34.0.0`), caches the Godot 4.8-stable Linux binary and its
+`4.8.stable` export templates with `actions/cache@v4`, then calls `bash android/build-apk.sh`
+(headless `--export-debug` / `--export-release` with the `Android` preset).
+
+Output: **velocity-apk** artifact (`android/apk/velocity.apk`, 14 days). On a `v*` tag the same
+APK is attached to the GitHub Release (`softprops/action-gh-release@v2`). Nothing is committed
+back to the repository.
 
 ## Notes
 

@@ -1,54 +1,69 @@
 name: Build Android APK
 
-# Builds and signs Velocity's Android APK from android/ only:
-#   android/build-apk.sh          all build logic (import, export, signing, verification)
-#   android/export_presets.cfg    the Android preset (arm64-v8a, com.shutberry.velocity)
+# Builds Velocity's Android APK with Godot 4.8 (4.8.stable) on a clean ubuntu-latest runner.
+# The APK is published as a workflow artifact (14 days) and, on v* tags, attached to the
+# GitHub Release. Nothing is committed back to the repository.
 #
-# Run it from the Actions tab, or on every push that touches android/ (or the game itself).
-# Signing secrets (Settings -> Secrets and variables -> Actions):
+# Triggers:
+#   - Actions tab -> "Build Android APK" -> Run workflow (manual; signing auto/debug/release)
+#   - pushing a tag matching v* (e.g. `git tag v0.1.0 && git push origin v0.1.0`)
+#
+# Signing (Settings -> Secrets and variables -> Actions):
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-# With ANDROID_KEYSTORE_BASE64 set the APK is release-signed; otherwise it is debug-signed and
-# only suitable for testing. The keystore is decoded inside the job and never committed.
+#   All four set -> release-signed APK. None set -> a debug keystore is generated and the APK is
+#   debug-signed, so manual builds work out of the box. The keystore is decoded only inside the
+#   job and never stored in the repository.
+#
+# Everything build-related lives in android/:
+#   android/build-apk.sh        import + headless export ("Android" preset) + signature check
+#   android/export_presets.cfg  the Android preset (arm64-v8a, com.shutberry.velocity)
+#   android/apk/velocity.apk    output produced by the export
 
 on:
   workflow_dispatch:
     inputs:
-      signed:
-        description: 'true = release-signed (needs the keystore secrets), false = debug-signed'
-        required: false
-        default: 'true'
+      signing:
+        description: 'auto = release if keystore secrets exist, else debug'
+        type: choice
+        options:
+          - auto
+          - debug
+          - release
+        default: auto
   push:
-    branches: [main]
-    paths:
-      - 'android/**'
-      - '.github/workflows/build.yml'
-      - 'project.godot'
-      - 'export_presets.cfg'
-      - 'src/**'
-      - 'data/**'
-      - 'assets/**'
-  workflow_run:
-    workflows: [Sync game source]
-    types: [completed]
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
 
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
+  # Release tag / file names on github.com/godotengine/godot/releases
   GODOT_VERSION: 4.8-stable
-  GODOT_TEMPLATE_DIR: 4.8.stable
-  APK_PATH: android/build/velocity.apk
+  # Name of the export-templates folder Godot 4.8 looks for
+  GODOT_TEMPLATE_VERSION: 4.8.stable
+  # Cached locations (inside the workspace so actions/cache paths are unambiguous)
+  GODOT_BIN: ${{ github.workspace }}/.godot-cache/godot-4.8/godot
+  XDG_DATA_HOME: ${{ github.workspace }}/.godot-cache/data
+  APK_PATH: android/apk/velocity.apk
 
 jobs:
   apk:
-    name: Build and sign APK (arm64-v8a)
+    name: Build Velocity APK (arm64-v8a)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    env:
+      HAS_RELEASE_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up Java 17 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -57,66 +72,119 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+          packages: >-
+            cmdline-tools;latest
+            platform-tools
+            platforms;android-34
+            build-tools;34.0.0
+
+      - name: Cache Godot ${{ env.GODOT_VERSION }} and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .godot-cache/godot-4.8
+            .godot-cache/data/godot/export_templates/4.8.stable
+          key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}-templates-v1
 
       - name: Install Godot ${{ env.GODOT_VERSION }} and export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          GODOT_BIN="$HOME/.cache/freecode-tools/godot-4.8/godot"
-          mkdir -p "$(dirname "$GODOT_BIN")" "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}"
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
-          curl -fL --retry 3 -o /tmp/godot.zip "${base}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          unzip -q -o /tmp/godot.zip -d /tmp/godot_bin
-          mv /tmp/godot_bin/Godot_v${GODOT_VERSION}_linux.x86_64 "$GODOT_BIN"
-          chmod +x "$GODOT_BIN"
-          "$GODOT_BIN" --version
-          curl -fL --retry 3 -o /tmp/templates.tpz "${base}/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          unzip -q -o /tmp/templates.tpz -d /tmp/godot_templates
-          cp /tmp/godot_templates/templates/android_debug.apk /tmp/godot_templates/templates/android_release.apk "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}/"
-          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          tpl_dir="${XDG_DATA_HOME}/godot/export_templates/${GODOT_TEMPLATE_VERSION}"
+          dl="$(mktemp -d)"
+          trap 'rm -rf "$dl"' EXIT
+          mkdir -p "$(dirname "${GODOT_BIN}")" "${tpl_dir}" "$dl/bin" "$dl/templates"
 
-      - name: Create debug keystore
+          echo "Downloading Godot ${GODOT_VERSION} (Linux x86_64)"
+          curl -fsSL --retry 3 -o "$dl/godot.zip" "${base}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q -o "$dl/godot.zip" -d "$dl/bin"
+          install -m 0755 "$dl/bin/Godot_v${GODOT_VERSION}_linux.x86_64" "${GODOT_BIN}"
+
+          echo "Downloading Godot ${GODOT_VERSION} export templates"
+          curl -fsSL --retry 3 -o "$dl/templates.tpz" "${base}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q -o "$dl/templates.tpz" \
+            'templates/android_debug.apk' \
+            'templates/android_release.apk' \
+            -d "$dl/templates"
+          unzip -q -o "$dl/templates.tpz" 'templates/version.txt' -d "$dl/templates" || true
+          cp "$dl/templates/templates/android_debug.apk" \
+             "$dl/templates/templates/android_release.apk" \
+             "${tpl_dir}/"
+          if [ -f "$dl/templates/templates/version.txt" ]; then
+            cp "$dl/templates/templates/version.txt" "${tpl_dir}/"
+          fi
+
+      - name: Verify Godot and export templates
+        run: |
+          set -euo pipefail
+          test -x "${GODOT_BIN}"
+          "${GODOT_BIN}" --version
+          tpl_dir="${XDG_DATA_HOME}/godot/export_templates/${GODOT_TEMPLATE_VERSION}"
+          test -s "${tpl_dir}/android_debug.apk"
+          test -s "${tpl_dir}/android_release.apk"
+          ls -l "${tpl_dir}"
+          echo "ANDROID_HOME=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+
+      - name: Generate debug keystore (when no release keystore secret is set)
+        if: env.HAS_RELEASE_KEYSTORE != 'true' || inputs.signing == 'debug'
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.android"
           if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore "$HOME/.android/debug.keystore" -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -deststoretype pkcs12
           fi
+          echo "Debug keystore: $HOME/.android/debug.keystore"
 
-      - name: Build APK (android/build-apk.sh)
+      - name: Build APK (headless Godot export)
         env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
-          INPUT_SIGNED: ${{ inputs.signed }}
+          INPUT_SIGNING: ${{ inputs.signing || 'auto' }}
         run: |
           set -euo pipefail
-          if [ "${INPUT_SIGNED:-true}" = "false" ]; then
+          mode="${INPUT_SIGNING:-auto}"
+          if [ "$mode" = "debug" ]; then
             unset ANDROID_KEYSTORE_BASE64
           fi
-          bash android/build-apk.sh
+          case "$mode" in
+            auto) args="" ;;
+            debug) args="--debug" ;;
+            release) args="--release" ;;
+            *) echo "Unknown signing mode '$mode' (use auto, debug or release)" >&2; exit 2 ;;
+          esac
+          # android/build-apk.sh runs: godot --headless --import, then
+          # godot --headless --export-debug/--export-release "Android" android/apk/velocity.apk
+          bash android/build-apk.sh $args
+          test -s "${APK_PATH}"
+          ls -l "${APK_PATH}"
+          sha256sum "${APK_PATH}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: velocity-apk
-          path: android/build/velocity.apk
+          path: android/apk/velocity.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
 
       - name: Attach APK to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if [ "${GITHUB_REF_TYPE:-}" != "tag" ]; then
-            echo "Not a tag build; skipping Release attachment."
-            exit 0
-          fi
-          TAG="${GITHUB_REF_NAME}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Velocity ${TAG}" --notes "Velocity Android APK built from android/."
-          fi
-          gh release upload "$TAG" "$APK_PATH#velocity.apk" --clobber
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: android/apk/velocity.apk
+          fail_on_unmatched_files: true
+          generate_release_notes: true
