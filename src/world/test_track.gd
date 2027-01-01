@@ -20,6 +20,7 @@ var _smoke_time := 0.0
 var _smoke_step := 0
 var _smoke_car_pos := Vector3.ZERO
 var _smoke_paused_offline := false
+var _smoke_ride_ok: Dictionary = {}
 
 
 func _ready() -> void:
@@ -91,14 +92,8 @@ func _spawn_vehicle(car_id: String) -> void:
 	vehicle = BaseVehicle.new()
 	vehicle.name = "PlayerCar"
 	vehicle.car_data_path = path
+	# The chassis collider is built by BaseVehicle from the car JSON (clearance 0.14 m).
 	add_child(vehicle)
-	var shape := CollisionShape3D.new()
-	shape.name = "BodyCollider"
-	var box := BoxShape3D.new()
-	box.size = Vector3(1.9, 0.9, 4.4)
-	shape.shape = box
-	shape.position = Vector3(0.0, 0.75, 0.0)
-	vehicle.add_child(shape)
 	vehicle.spawn_at(spawn_transform)
 	if not vehicle.reset_performed.is_connected(_on_vehicle_reset):
 		vehicle.reset_performed.connect(_on_vehicle_reset)
@@ -212,11 +207,47 @@ func _build_track() -> void:
 		add_child(post)
 
 
+## Prints the chassis rest height and the lowest point of each visual wheel, and records
+## whether they sit within ±0.03 m of the ground plane (y = 0).
+func _smoke_print_ride(tag: String) -> void:
+	var bottoms := vehicle.get_wheel_bottom_ys()
+	# Wheel contact patches must stay on the ground in every state. The body may squat a
+	# little under aero downforce while at speed, so its strict rest-height check only
+	# applies when the car is stationary.
+	var body_dy := vehicle.global_position.y - vehicle.get_expected_rest_height()
+	var ok := vehicle.wheels_in_contact() == 4
+	if tag != "driving":
+		ok = ok and absf(body_dy) <= 0.03
+	var txt := ""
+	for y: float in bottoms:
+		txt += "%.3f " % y
+		ok = ok and absf(y) <= 0.03
+	_smoke_ride_ok[tag] = ok
+	var sus := vehicle.get_suspension_summary()
+	var wfl: VehicleWheel3D = vehicle.wheels.get("FL") as VehicleWheel3D
+	if wfl != null:
+		var space := get_world_3d().direct_space_state
+		var rq := PhysicsRayQueryParameters3D.create(Vector3(-0.805, vehicle.global_position.y + 1.5, SPAWN_POINT.z - 1.3655), Vector3(-0.805, -1.0, SPAWN_POINT.z - 1.3655))
+		rq.exclude = [vehicle.get_rid()]
+		var hit := space.intersect_ray(rq)
+		if not hit.is_empty():
+			print("SMOKE_RAYDBG y=%.3f collider=%s normal=%s" % [(hit["position"] as Vector3).y, str((hit["collider"] as Node).name), str(hit["normal"])])
+		var rq2 := PhysicsRayQueryParameters3D.create(Vector3(3.0, 2.0, 610.0), Vector3(3.0, -1.0, 610.0))
+		var hit2 := space.intersect_ray(rq2)
+		print("SMOKE_RAYDBG2 y=%.3f collider=%s" % [(hit2["position"] as Vector3).y if not hit2.is_empty() else -99.0, str((hit2["collider"] as Node).name) if not hit2.is_empty() else "none"])
+		print("SMOKE_WHEELDBG FL local=%s world_y=%.3f contact_y=%.3f radius=%.3f contact=%s normal=%s skid=%.2f rpm=%.1f" % [str(wfl.position), wfl.global_position.y, wfl.get_contact_point().y, wfl.wheel_radius, str(wfl.is_in_contact()), str(wfl.get_contact_normal()), wfl.get_skidinfo(), wfl.get_rpm()])
+	print("SMOKE_RIDE %s body_y=%.3f rest_delta=%.3f wheel_bottom=[%s] contact=%d sag=%.3f travel=%.3f k=%.1f c=%.2f/%.2f clearance=%.2f ok=%s" % [
+		tag, vehicle.global_position.y, body_dy, txt.strip_edges(), vehicle.wheels_in_contact(),
+		float(sus["sag"]), float(sus["travel"]), float(sus["stiffness"]), float(sus["damping_compression"]),
+		float(sus["damping_relaxation"]), float(sus["clearance"]), str(ok)])
+
+
 func _smoke_tick(delta: float) -> void:
 	_smoke_time += delta
 	match _smoke_step:
 		0:
 			if _smoke_time >= 0.5:
+				_smoke_print_ride("rest")
 				Input.action_press("accelerate")
 				print("SMOKE_STEP accelerate t=%.2f" % _smoke_time)
 				_smoke_step = 1
@@ -239,6 +270,7 @@ func _smoke_tick(delta: float) -> void:
 				print("SMOKE_TELEMETRY t=9.0 speed=%.1f kph gear=%d rpm=%.0f nitro=%.2f pos=(%.1f, %.1f, %.1f) contact=%d skid=%.2f cam=%s" % [
 					vehicle.get_speed_kph(), vehicle.get_gear(), vehicle.get_engine_rpm(), vehicle.get_nitro_fraction(),
 					_smoke_car_pos.x, _smoke_car_pos.y, _smoke_car_pos.z, vehicle.wheels_in_contact(), vehicle.get_skid_fraction(), camera_rig.get_mode_name()])
+				_smoke_print_ride("driving")
 				_smoke_step = 5
 		5:
 			if _smoke_time >= 10.0:
@@ -286,6 +318,8 @@ func _smoke_tick(delta: float) -> void:
 				var moved := vehicle.global_position.distance_to(_smoke_car_pos)
 				print("SMOKE_RESULT moving_after_phone=%s moved=%.2f pos=(%.1f, %.1f, %.1f) speed=%.1f" % [
 					str(moved > 0.2), moved, vehicle.global_position.x, vehicle.global_position.y, vehicle.global_position.z, vehicle.get_speed_kph()])
+				_smoke_print_ride("stopped")
+				print("SMOKE_RIDE_OK rest=%s driving=%s stopped=%s" % [str(_smoke_ride_ok.get("rest", false)), str(_smoke_ride_ok.get("driving", false)), str(_smoke_ride_ok.get("stopped", false))])
 				print("SMOKE_OK")
 				_smoke_step = 13
 				get_tree().quit(0)

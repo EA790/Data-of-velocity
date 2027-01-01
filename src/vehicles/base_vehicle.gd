@@ -18,6 +18,16 @@ const LOD_DISTANCE_FAR := 95.0
 const BRAKE_SCALE := 85.0
 const REVERSE_RATIO := 3.0
 const AIR_DENSITY := 1.225
+## Suspension geometry derived from the JSON (see _derive_suspension()).
+const REST_LENGTH_MIN := 0.16
+const REST_LENGTH_MAX := 0.26
+## Static compression at rest as a fraction of wheel_rest_length (the 40-50 % target).
+const REST_COMPRESSION := 0.42
+## Extra bump travel on top of the static sag so the body never bottoms out on kerbs.
+const BUMP_MARGIN := 0.06
+## Chassis collider clearance above the ground at rest, per corner (m).
+const COLLIDER_CLEARANCE := 0.14
+const COLLIDER_HEIGHT := 0.62
 
 @export var car_data_path: String = "res://data/cars/bram_r3_gt.json"
 
@@ -35,6 +45,7 @@ var steering_wheel: Node3D
 var _steering_wheel_base: Vector3
 var _steer_wheel_ratio: float = 2.4
 var _wheel_meshes: Dictionary = {}     # corner -> Array[MeshInstance3D] (LOD0, LOD1, LOD2)
+var _wheel_vis: Dictionary = {}        # corner -> Node3D holding the visual wheel at the hub
 var _wheel_lod_level: int = 0
 var _interior_visible: bool = false
 
@@ -55,10 +66,17 @@ var _max_gear: int = 1
 # --- cached spec values (read from JSON in _ready) ---
 var _mass: float = 1200.0
 var _wheel_radius: float = 0.34
-var _rest_length: float = 0.30
-var _max_travel: float = 0.16
-var _stiffness: float = 40000.0
-var _damper: float = 3000.0
+var _rest_length: float = 0.25        # derived: clamped wheel_rest_length
+var _max_travel: float = 0.16         # JSON max_travel (used as a floor for _travel)
+var _stiffness: float = 40000.0       # JSON spring rate (N/m), informational
+var _damper: float = 3000.0           # JSON damper rate (N·s/m), sets the damping ratio
+var _sag: float = 0.10                # static sag at rest (m)
+var _spring_rate: float = 24.0        # Godot suspension_stiffness (s^-2; N/mm per Mg)
+var _travel: float = 0.16             # symmetric bump/droop travel (m)
+var _damping_comp: float = 3.0        # suspension damping, compression
+var _damping_relax: float = 4.2       # suspension damping, rebound
+var _wheel_mount_y: float = 0.14      # VehicleWheel3D mount height in body space (m)
+var _collider_clearance: float = COLLIDER_CLEARANCE
 var _grip_front: float = 1.5
 var _grip_rear: float = 1.5
 var _max_angle_deg: float = 34.0
@@ -89,6 +107,7 @@ func _ready() -> void:
 	if not _load_car_data():
 		return
 	_build_visual_model()
+	_ensure_body_collider()
 	_build_wheels()
 	_spawn_offset_y = _compute_spawn_offset()
 	engine_rpm = _idle_rpm
@@ -119,10 +138,14 @@ func _load_car_data() -> bool:
 	cam_spec = car_data.get("camera", {})
 
 	_mass = maxf(200.0, float(phys.get("mass_kg", 1200.0)))
-	_rest_length = float(sus.get("rest_length", 0.30))
+	# RigidBody3D defaults to a tiny placeholder mass; every force below (suspension,
+	# engine, brakes, aero) is computed in Newtons for the real kerb weight.
+	mass = _mass
+	_rest_length = float(sus.get("rest_length", 0.26))
 	_stiffness = float(sus.get("stiffness", 40000.0))
 	_damper = float(sus.get("damper", 3000.0))
 	_max_travel = float(sus.get("max_travel", 0.16))
+	_derive_suspension()
 	_wheel_radius = float(wheel_spec.get("radius", 0.34))
 	_grip_front = float(tire.get("grip_front", 1.5))
 	_grip_rear = float(tire.get("grip_rear", 1.5))
@@ -151,6 +174,68 @@ func _load_car_data() -> bool:
 	_wheel_radius = maxf(0.15, _wheel_radius)
 	_gear_ratios.resize(_max_gear)
 	return true
+
+
+## Derives the VehicleWheel3D suspension from the car JSON.
+##
+## Godot's raycast vehicle applies suspension forces already multiplied by the chassis
+## mass (`suspensionForce = (k·x - c·v) · mass`), so `suspension_stiffness` behaves as an
+## acceleration per metre of compression: at rest `sag = g / (4·k)` independent of mass.
+## We pick sag = 42 % of wheel_rest_length (the 40-50 % target) and solve for k, then set
+## damping from the corner oscillator's critical damping `2·ζ·√k`, with ζ taken from the
+## JSON damper rate (softer cars ride softer, stiff cars stay planted).
+##
+## Mount height: the engine normalises the wheel ray by `raylen + radius` instead of
+## `raylen` (ray length = rest + radius, starting one radius above the hard point), so the
+## suspension length it reports is
+##     susp = a * (bodyY + mount + radius) - radius,   a = raylen / (raylen + radius).
+## Solving `mount + susp = rest - sag` for a body resting at y = 0 gives the mount below.
+## The glTF origin is authored on the ground, so this makes the chassis rest at y = 0 with
+## the hubs at `radius` above the contact patch; the wheels are never pulled under the road.
+func _derive_suspension() -> void:
+	_rest_length = clampf(_rest_length, REST_LENGTH_MIN, REST_LENGTH_MAX)
+	_sag = _rest_length * REST_COMPRESSION
+	# Corner sprung load (N) over the desired sag gives the physical rate; dividing by the
+	# chassis mass converts N/m into the per-mass unit Godot's stiffness actually uses.
+	var corner_load := _mass * 9.81 * 0.25
+	_spring_rate = corner_load / (_sag * _mass)
+	_travel = maxf(_max_travel, _sag + BUMP_MARGIN)
+	var zeta := clampf(_damper / 12000.0, 0.30, 0.55)
+	var critical := 2.0 * sqrt(_spring_rate)
+	_damping_comp = zeta * critical
+	_damping_relax = _damping_comp * 1.45
+	var rest_susp := _rest_length - _sag
+	var raylen := _rest_length + _wheel_radius
+	_wheel_mount_y = rest_susp + _wheel_radius * (rest_susp + _wheel_radius) / raylen
+	var chassis: Dictionary = car_data.get("physics", {}).get("chassis_collider", {})
+	_collider_clearance = maxf(0.10, float(chassis.get("clearance", COLLIDER_CLEARANCE)))
+
+
+## Builds the chassis collision box from the JSON dimensions unless the scene already
+## supplied one. Its bottom is raised to `clearance` above the ground at rest so the car
+## always rides on its suspension (and never pins itself to the asphalt).
+func _ensure_body_collider() -> void:
+	if get_node_or_null("BodyCollider") != null:
+		return
+	var phys: Dictionary = car_data.get("physics", {})
+	var wheel_spec: Dictionary = phys.get("wheels", {})
+	var chassis: Dictionary = phys.get("chassis_collider", {})
+	var width := maxf(float(wheel_spec.get("front_track", 1.6)), float(wheel_spec.get("rear_track", 1.6)))
+	var half_tracks := width * 0.5
+	var axle_front := float(wheel_spec.get("axle_z_front", -1.35))
+	var axle_rear := float(wheel_spec.get("axle_z_rear", 1.35))
+	var length := absf(axle_rear - axle_front) + 2.0 * _wheel_radius + 0.30
+	var size := Vector3(
+		float(chassis.get("width", 2.0 * half_tracks - 0.10)),
+		float(chassis.get("height", COLLIDER_HEIGHT)),
+		float(chassis.get("length", length)))
+	var shape := CollisionShape3D.new()
+	shape.name = "BodyCollider"
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = Vector3(0.0, _collider_clearance + size.y * 0.5, 0.0)
+	add_child(shape)
 
 
 ## Spawns the glTF model, wires LOD nodes, interior and the steering wheel.
@@ -213,7 +298,7 @@ func _build_wheels() -> void:
 	var rear_track := float(wheel_spec.get("rear_track", 1.6))
 	var axle_front := float(wheel_spec.get("axle_z_front", -1.35))
 	var axle_rear := float(wheel_spec.get("axle_z_rear", 1.35))
-	var mount_y := float(wheel_spec.get("wheel_mount_y", _wheel_radius + _rest_length))
+	var mount_y := _wheel_mount_y
 	var drive: String = str(car_data.get("drivetrain", "RWD"))
 
 	var layout := {
@@ -222,7 +307,8 @@ func _build_wheels() -> void:
 		"RL": Vector3(-rear_track * 0.5, mount_y, axle_rear),
 		"RR": Vector3(rear_track * 0.5, mount_y, axle_rear),
 	}
-	var max_force := clampf(_mass * 9.81 * 1.35, 4000.0, 40000.0)
+	# Per-wheel force ceiling: ~3.5x the static corner load, plenty for kerbs and landings.
+	var max_force := clampf(_mass * 9.81 * 0.9, 4000.0, 40000.0)
 	for corner: String in layout.keys():
 		var pos: Vector3 = layout[corner]
 		var wheel := VehicleWheel3D.new()
@@ -232,11 +318,11 @@ func _build_wheels() -> void:
 		wheel.wheel_rest_length = _rest_length
 		wheel.wheel_friction_slip = _grip_front if corner.begins_with("F") else _grip_rear
 		wheel.wheel_roll_influence = 0.12
-		wheel.suspension_travel = _max_travel
-		wheel.suspension_stiffness = clampf(_stiffness * 0.08, 12.0, 90.0)
+		wheel.suspension_travel = _travel
+		wheel.suspension_stiffness = _spring_rate
 		wheel.suspension_max_force = max_force
-		wheel.damping_compression = clampf(_damper / 1800.0, 0.2, 4.0)
-		wheel.damping_relaxation = clampf(_damper / 1400.0, 0.3, 4.5)
+		wheel.damping_compression = _damping_comp
+		wheel.damping_relaxation = _damping_relax
 		wheel.use_as_steering = corner.begins_with("F")
 		wheel.use_as_traction = (drive == "AWD") or (drive == "RWD" and corner.begins_with("R")) \
 			or (drive == "FWD" and corner.begins_with("F"))
@@ -249,6 +335,16 @@ func _build_wheels() -> void:
 		caliper_holder.position = Vector3(pos.x, _wheel_radius, pos.z)
 		add_child(caliper_holder)
 
+		# Godot parks the wheel node on the ground contact patch, while the glTF wheel
+		# meshes are modelled around the hub. They therefore live under a holder that
+		# follows the wheel's steering/spin basis but is offset +radius along the contact
+		# normal, updated every rendered frame in _update_wheel_visuals().
+		var vis := Node3D.new()
+		vis.name = "WheelVis_" + corner
+		vis.position = Vector3(pos.x, _wheel_radius, pos.z)
+		add_child(vis)
+		_wheel_vis[corner] = vis
+
 		var mesh_list: Array = []
 		for lod: int in [0, 1, 2]:
 			var lod_root: Node3D = _lod_roots.get(lod) as Node3D
@@ -256,7 +352,7 @@ func _build_wheels() -> void:
 				continue
 			var wheel_mesh := _take_child_matching(lod_root, "Wheel", "_" + corner)
 			if wheel_mesh != null:
-				wheel.add_child(wheel_mesh)
+				vis.add_child(wheel_mesh)
 				wheel_mesh.transform = Transform3D.IDENTITY
 				mesh_list.append(wheel_mesh)
 			var caliper_mesh := _take_child_matching(lod_root, "Caliper", "_" + corner)
@@ -274,11 +370,9 @@ func _build_wheels() -> void:
 ## Expected static suspension sag → how far the body origin must sit above the ground
 ## so the tyres rest on it when the scene starts.
 func _compute_spawn_offset() -> float:
-	var sag := clampf(_mass * 9.81 / maxf(1.0, 4.0 * _stiffness), 0.0, _max_travel * 0.9)
-	var wheel_spec: Dictionary = car_data.get("physics", {}).get("wheels", {})
-	var mount_y := float(wheel_spec.get("wheel_mount_y", _wheel_radius + _rest_length))
-	var centre_above_origin := mount_y - (_rest_length - sag)
-	return maxf(0.0, _wheel_radius - centre_above_origin)
+	# The mount is derived so the body origin settles exactly on the ground plane (where the
+	# glTF origin is authored); never spawn below it.
+	return maxf(0.0, (_rest_length - _sag) - _wheel_mount_y)
 
 
 ## Distance thresholds for the three exterior LODs (engine-driven VisibilityRange).
@@ -533,6 +627,7 @@ func _torque_at(rpm: float) -> float:
 ## Keeps the glTF wheel meshes on the same LOD level as the body (they live under the
 ## physics wheel nodes, so they are switched by distance instead of VisibilityRange).
 func _process(_delta: float) -> void:
+	_update_wheel_visuals()
 	if _wheel_meshes.is_empty():
 		return
 	var cam := get_viewport().get_camera_3d()
@@ -553,6 +648,59 @@ func _process(_delta: float) -> void:
 			var mesh := list[i] as Node3D
 			if mesh != null:
 				mesh.visible = (i == level)
+
+
+## Moves each visual wheel from the contact patch (where the engine puts the wheel node)
+## up to the hub, keeping the wheel's steer/spin basis. The holder is a child of the body,
+## so it inherits the chassis' interpolated transform instead of lagging a frame.
+func _update_wheel_visuals() -> void:
+	var inv_basis := global_transform.basis.inverse()
+	for corner: String in _wheel_vis.keys():
+		var wheel: VehicleWheel3D = wheels.get(corner) as VehicleWheel3D
+		var vis: Node3D = _wheel_vis[corner] as Node3D
+		if wheel == null or vis == null:
+			continue
+		var hub_local: Vector3
+		if wheel.is_in_contact():
+			var n := wheel.get_contact_normal()
+			if n.length_squared() < 0.25:
+				n = Vector3.UP
+			n = n.normalized()
+			hub_local = to_local(wheel.get_contact_point() + n * _wheel_radius)
+		else:
+			# Airborne: the engine parks the wheel node at hardPoint - rest_length.
+			hub_local = wheel.transform.origin + inv_basis * global_transform.basis.y * _wheel_radius
+		vis.transform = Transform3D(wheel.transform.basis, hub_local)
+
+
+## Lowest point of each visual wheel in world Y (4 values in FL, FR, RL, RR order).
+func get_wheel_bottom_ys() -> Array[float]:
+	var out: Array[float] = []
+	for corner: String in ["FL", "FR", "RL", "RR"]:
+		var vis: Node3D = _wheel_vis.get(corner) as Node3D
+		if vis == null:
+			out.append(0.0)
+			continue
+		# The tyre is circular about the axle, so whatever the spin angle its lowest point
+		# is one radius below the hub.
+		out.append(vis.global_position.y - _wheel_radius)
+	return out
+
+
+## Height the body origin settles at when resting on its suspension (metres).
+## Inverts the engine's suspension length: susp = a*(y + mount + r) - r = rest - sag.
+func get_expected_rest_height() -> float:
+	var a := (_rest_length + _wheel_radius) / (2.0 * _wheel_radius + _rest_length)
+	return (_rest_length - _sag + _wheel_radius) / a - _wheel_mount_y - _wheel_radius
+
+
+## Derived suspension summary for telemetry and smoke tests.
+func get_suspension_summary() -> Dictionary:
+	return {
+		"rest_length": _rest_length, "sag": _sag, "travel": _travel, "mount_y": _wheel_mount_y,
+		"stiffness": _spring_rate, "damping_compression": _damping_comp, "damping_relaxation": _damping_relax,
+		"clearance": _collider_clearance, "expected_rest_y": get_expected_rest_height(),
+	}
 
 
 # --- read-only accessors used by HUD, camera, phone apps and tests ---
