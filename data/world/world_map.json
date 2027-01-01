@@ -1,0 +1,602 @@
+{
+  "version": 1,
+  "name": "Seahill Cities",
+  "description": "Six core districts of the Seahill Cities open world. District entries are pure data: adding a town or camp is a copy of one district block (see future_expansion.slots) and needs no code.",
+  "units": {
+    "distance": "m",
+    "speed": "km/h"
+  },
+  "attribution": {
+    "source": "Seahill Cities open map data derived from OpenStreetMap",
+    "licence": "ODbL-1.0",
+    "credit": "seahill_cities_map"
+  },
+  "gps": {
+    "snap_radius_m": 60.0,
+    "default_speed_kmh": 70.0,
+    "kind_speed_kmh": {
+      "highway": 115,
+      "corniche": 80,
+      "urban": 50,
+      "touge": 55
+    }
+  },
+  "default_streaming": {
+    "chunk_size_m": 200,
+    "grid_cols": 5,
+    "grid_rows": 5,
+    "load_radius_m": 420,
+    "unload_radius_m": 560,
+    "max_loads_per_update": 2
+  },
+  "districts": [
+    {
+      "id": "coastal_bay",
+      "name": "Coastal Bay",
+      "kind": "bay",
+      "inspiration": "Mediterranean harbour city: harbour front, marina, seafront boulevard",
+      "mood": {
+        "sky_preset": "coastal_morning",
+        "time_of_day": "09:30",
+        "sun_elevation_deg": 38,
+        "sun_azimuth_deg": -40,
+        "sun_energy": 1.25,
+        "sky_top": "#2f6fb5",
+        "sky_horizon": "#bfe0f2",
+        "ground_horizon": "#6f7f86",
+        "fog_color": "#cfe2ee",
+        "fog_density": 0.0007,
+        "ambient_energy": 0.62
+      },
+      "ground": "#56605a",
+      "region": "Seahill Cities",
+      "streaming": {
+        "chunk_size_m": 200,
+        "grid_cols": 5,
+        "grid_rows": 5,
+        "load_radius_m": 420,
+        "unload_radius_m": 560,
+        "max_loads_per_update": 2
+      },
+      "seahill": {
+        "glb_path": "res://assets/world/seahill/coastal_bay.glb",
+        "imported": false
+      },
+      "world_offset": [
+        0,
+        0
+      ],
+      "spawn_offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ironworks",
+      "name": "Ironworks",
+      "kind": "industrial",
+      "inspiration": "Industrial river district: foundries, rail sidings, freight docks",
+      "mood": {
+        "sky_preset": "industrial_overcast",
+        "time_of_day": "15:00",
+        "sun_elevation_deg": 34,
+        "sun_azimuth_deg": 10,
+        "sun_energy": 0.85,
+        "sky_top": "#5c6670",
+        "sky_horizon": "#a9b0b4",
+        "ground_horizon": "#6b655e",
+        "fog_color": "#a8a59f",
+        "fog_density": 0.0016,
+        "ambient_energy": 0.55
+      },
+      "ground": "#5d5852",
+      "region": "Seahill Cities",
+      "streaming": {
+        "chunk_size_m": 200,
+        "grid_cols": 5,
+        "grid_rows": 5,
+        "load_radius_m": 420,
+        "unload_radius_m": 560,
+        "max_loads_per_update": 2
+      },
+      "seahill": {
+        "glb_path": "res://assets/world/seahill/ironworks.glb",
+        "imported": false
+      },
+      "world_offset": [
+        1250,
+        350
+      ],
+      "spawn_offset": [
+        1250,
+        350
+      ]
+    },
+    {
+      "id": "touge_peaks",
+      "name": "Touge Peaks",
+      "kind": "mountain",
+      "inspiration": "Mountain pass switchbacks: hairpins, forests, ridge lookouts",
+      "mood": {
+        "sky_preset": "mountain_golden_hour",
+        "time_of_day": "18:20",
+        "sun_elevation_deg": 12,
+        "sun_azimuth_deg": -75,
+        "sun_energy": 1.4,
+        "sky_top": "#3d5a86",
+        "sky_horizon": "#e9b27a",
+        "ground_horizon": "#6d5c4d",
+        "fog_color": "#d9b28c",
+        "fog_density": 0.0011,
+        "ambient_energy": 0.58
+      },
+      "ground": "#3d4a33",
+      "region": "Seahill Cities",
+      "streaming": {
+        "chunk_size_m": 200,
+        "grid_cols": 5,
+        "grid_rows": 5,
+        "load_radius_m": 420,
+        "unload_radius_m": 560,
+        "max_loads_per_update": 2
+      },
+      "seahill": {
+        "glb_path": "res://assets/world/seahill/touge_peaks.glb",
+        "imported": false
+      },
+      "world_offset": [
+        -1350,
+        850
+      ],
+      "spawn_offset": [
+        -1350,
+        850
+      ]
+    },
+    {
+      "id": "hyperway_hub",
+      "name": "Hyperway Hub",
+      "kind": "desert",
+      "inspiration": "Desert expressway junction: long slip roads and dunes",
+      "mood": {
+        "sky_preset": "desert_noon",
+        "time_of_day": "12:40",
+        "sun_elevation_deg": 72,
+        "sun_azimuth_deg": 20,
+        "sun_energy": 1.55,
+        "sky_top": "#3f7fc4",
+        "sky_horizon": "#d9e2ea",
+        "ground_horizon": "#c7a878",
+        "fog_color": "#e6d6b8",
+        "fog_density": 0.0005,
+        "ambient_energy": 0.7
+      },
+      "ground": "#8c7a5a",
+      "region": "Seahill Cities",
+      "streaming": {
+        "chunk_size_m": 200,
+        "grid_cols": 5,
+        "grid_rows": 5,
+        "load_radius_m": 420,
+        "unload_radius_m": 560,
+        "max_loads_per_update": 2
+      },
+      "seahill": {
+        "glb_path": "res://assets/world/seahill/hyperway_hub.glb",
+        "imported": false
+      },
+      "world_offset": [
+        300,
+        -1450
+      ],
+      "spawn_offset": [
+        300,
+        -1450
+      ]
+    },
+    {
+      "id": "old_town_technical",
+      "name": "Old Town Technical",
+      "kind": "old_town",
+      "inspiration": "Old-town technical lanes: cobbled squares, tight corners, tunnels",
+      "mood": {
+        "sky_preset": "old_town_dusk",
+        "time_of_day": "19:45",
+        "sun_elevation_deg": -4,
+        "sun_azimuth_deg": -110,
+        "sun_energy": 0.35,
+        "sky_top": "#1d2740",
+        "sky_horizon": "#5d5878",
+        "ground_horizon": "#3f3c47",
+        "fog_color": "#4a4a63",
+        "fog_density": 0.0014,
+        "ambient_energy": 0.42
+      },
+      "ground": "#4a4640",
+      "region": "Seahill Cities",
+      "streaming": {
+        "chunk_size_m": 200,
+        "grid_cols": 5,
+        "grid_rows": 5,
+        "load_radius_m": 420,
+        "unload_radius_m": 560,
+        "max_loads_per_update": 2
+      },
+      "seahill": {
+        "glb_path": "res://assets/world/seahill/old_town_technical.glb",
+        "imported": false
+      },
+      "world_offset": [
+        -950,
+        -820
+      ],
+      "spawn_offset": [
+        -950,
+        -820
+      ]
+    },
+    {
+      "id": "bayfront_corniche",
+      "name": "Bayfront Corniche",
+      "kind": "corniche",
+      "inspiration": "Bayfront corniche: long sweeping coastal curves, palm-lined promenade",
+      "mood": {
+        "sky_preset": "corniche_sunset",
+        "time_of_day": "20:30",
+        "sun_elevation_deg": 2,
+        "sun_azimuth_deg": 95,
+        "sun_energy": 1.15,
+        "sky_top": "#2c3e6b",
+        "sky_horizon": "#f08f5e",
+        "ground_horizon": "#584a4a",
+        "fog_color": "#d99a7a",
+        "fog_density": 0.001,
+        "ambient_energy": 0.5
+      },
+      "ground": "#4f5a55",
+      "region": "Seahill Cities",
+      "streaming": {
+        "chunk_size_m": 200,
+        "grid_cols": 5,
+        "grid_rows": 5,
+        "load_radius_m": 420,
+        "unload_radius_m": 560,
+        "max_loads_per_update": 2
+      },
+      "seahill": {
+        "glb_path": "res://assets/world/seahill/bayfront_corniche.glb",
+        "imported": false
+      },
+      "world_offset": [
+        1550,
+        -950
+      ],
+      "spawn_offset": [
+        1550,
+        -950
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "id": "cb_iw",
+      "from": "coastal_bay",
+      "to": "ironworks",
+      "kind": "highway",
+      "width_m": 12,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          420,
+          80
+        ],
+        [
+          860,
+          240
+        ],
+        [
+          1250,
+          350
+        ]
+      ]
+    },
+    {
+      "id": "cb_ot",
+      "from": "coastal_bay",
+      "to": "old_town_technical",
+      "kind": "urban",
+      "width_m": 8,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -300,
+          -260
+        ],
+        [
+          -650,
+          -560
+        ],
+        [
+          -950,
+          -820
+        ]
+      ]
+    },
+    {
+      "id": "cb_tp",
+      "from": "coastal_bay",
+      "to": "touge_peaks",
+      "kind": "touge",
+      "width_m": 7,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -420,
+          240
+        ],
+        [
+          -900,
+          560
+        ],
+        [
+          -1350,
+          850
+        ]
+      ]
+    },
+    {
+      "id": "cb_bc",
+      "from": "coastal_bay",
+      "to": "bayfront_corniche",
+      "kind": "corniche",
+      "width_m": 9,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          -280
+        ],
+        [
+          1000,
+          -640
+        ],
+        [
+          1550,
+          -950
+        ]
+      ]
+    },
+    {
+      "id": "cb_hh",
+      "from": "coastal_bay",
+      "to": "hyperway_hub",
+      "kind": "highway",
+      "width_m": 12,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          -480
+        ],
+        [
+          180,
+          -980
+        ],
+        [
+          300,
+          -1450
+        ]
+      ]
+    },
+    {
+      "id": "iw_hh",
+      "from": "ironworks",
+      "to": "hyperway_hub",
+      "kind": "highway",
+      "width_m": 12,
+      "points": [
+        [
+          1250,
+          350
+        ],
+        [
+          1000,
+          -250
+        ],
+        [
+          650,
+          -900
+        ],
+        [
+          300,
+          -1450
+        ]
+      ]
+    },
+    {
+      "id": "iw_bc",
+      "from": "ironworks",
+      "to": "bayfront_corniche",
+      "kind": "highway",
+      "width_m": 11,
+      "points": [
+        [
+          1250,
+          350
+        ],
+        [
+          1420,
+          -280
+        ],
+        [
+          1550,
+          -950
+        ]
+      ]
+    },
+    {
+      "id": "ot_hh",
+      "from": "old_town_technical",
+      "to": "hyperway_hub",
+      "kind": "urban",
+      "width_m": 8,
+      "points": [
+        [
+          -950,
+          -820
+        ],
+        [
+          -420,
+          -1050
+        ],
+        [
+          80,
+          -1300
+        ],
+        [
+          300,
+          -1450
+        ]
+      ]
+    },
+    {
+      "id": "ot_tp",
+      "from": "old_town_technical",
+      "to": "touge_peaks",
+      "kind": "touge",
+      "width_m": 7,
+      "points": [
+        [
+          -950,
+          -820
+        ],
+        [
+          -1180,
+          -120
+        ],
+        [
+          -1350,
+          850
+        ]
+      ]
+    },
+    {
+      "id": "bc_hh",
+      "from": "bayfront_corniche",
+      "to": "hyperway_hub",
+      "kind": "highway",
+      "width_m": 11,
+      "points": [
+        [
+          1550,
+          -950
+        ],
+        [
+          1150,
+          -1200
+        ],
+        [
+          300,
+          -1450
+        ]
+      ]
+    }
+  ],
+  "future_expansion": {
+    "enabled": false,
+    "note": "Config-only slots for 4 smaller towns/camps. Copy the slot into districts (with mood, seahill, spawn_offset) to build it; no script changes required.",
+    "slots": [
+      {
+        "id": "saltwind_cove",
+        "name": "Saltwind Cove",
+        "kind": "bay",
+        "inspiration": "Fishing town (planned)",
+        "world_offset": [
+          -300,
+          1700
+        ],
+        "enabled": false,
+        "streaming": {
+          "chunk_size_m": 200,
+          "grid_cols": 5,
+          "grid_rows": 5,
+          "load_radius_m": 420,
+          "unload_radius_m": 560,
+          "max_loads_per_update": 2
+        }
+      },
+      {
+        "id": "ridgeway_camp",
+        "name": "Ridgeway Camp",
+        "kind": "mountain",
+        "inspiration": "Hill-climb camp (planned)",
+        "world_offset": [
+          -2300,
+          -150
+        ],
+        "enabled": false,
+        "streaming": {
+          "chunk_size_m": 200,
+          "grid_cols": 5,
+          "grid_rows": 5,
+          "load_radius_m": 420,
+          "unload_radius_m": 560,
+          "max_loads_per_update": 2
+        }
+      },
+      {
+        "id": "quarry_works",
+        "name": "Quarry Works",
+        "kind": "industrial",
+        "inspiration": "Quarry town (planned)",
+        "world_offset": [
+          2200,
+          700
+        ],
+        "enabled": false,
+        "streaming": {
+          "chunk_size_m": 200,
+          "grid_cols": 5,
+          "grid_rows": 5,
+          "load_radius_m": 420,
+          "unload_radius_m": 560,
+          "max_loads_per_update": 2
+        }
+      },
+      {
+        "id": "dune_outpost",
+        "name": "Dune Outpost",
+        "kind": "desert",
+        "inspiration": "Desert camp (planned)",
+        "world_offset": [
+          -300,
+          -2300
+        ],
+        "enabled": false,
+        "streaming": {
+          "chunk_size_m": 200,
+          "grid_cols": 5,
+          "grid_rows": 5,
+          "load_radius_m": 420,
+          "unload_radius_m": 560,
+          "max_loads_per_update": 2
+        }
+      }
+    ]
+  }
+}

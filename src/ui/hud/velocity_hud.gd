@@ -31,6 +31,9 @@ var _touch_layer: Control
 var _boost_flash: ColorRect
 var _touch_buttons: Array[Button] = []
 var _refresh_timer: float = 0.0
+var _info_panel: PanelContainer
+var _gauge_panel: PanelContainer
+var _gps_label: Label
 
 
 func _ready() -> void:
@@ -38,8 +41,92 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_build()
 	Settings.changed.connect(_on_setting_changed)
+	var vp := get_viewport()
+	if vp != null and not vp.size_changed.is_connected(_on_viewport_resized):
+		vp.size_changed.connect(_on_viewport_resized)
 	_apply_scale()
 	_refresh_platform_controls()
+
+
+## Optional GPS prompt shown under the car/camera readout (set by the open world).
+func set_gps_text(text: String) -> void:
+	if _gps_label != null and is_instance_valid(_gps_label):
+		_gps_label.text = text
+		_gps_label.visible = text != ""
+
+
+## GPS prompt currently displayed ("" when hidden).
+func get_gps_text() -> String:
+	return _gps_label.text if _gps_label != null and is_instance_valid(_gps_label) else ""
+
+
+## Viewport-space rectangles of every HUD element for bounds checks.
+func get_screen_bounds() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for c: Control in [_info_panel, _gauge_panel, _hint_panel]:
+		if c == null or not is_instance_valid(c) or not c.is_visible_in_tree():
+			continue
+		var gt := c.get_global_transform()
+		var sc := gt.get_scale()
+		out.append(Rect2(gt.origin, c.size * Vector2(absf(sc.x), absf(sc.y))))
+	if _touch_layer != null and _touch_layer.visible:
+		for b: Button in _touch_buttons:
+			if not is_instance_valid(b) or not b.is_visible_in_tree():
+				continue
+			var gt := b.get_global_transform()
+			var sc := gt.get_scale()
+			out.append(Rect2(gt.origin, b.size * Vector2(absf(sc.x), absf(sc.y))))
+	return out
+
+
+func _on_viewport_resized() -> void:
+	_layout()
+
+
+## Places the HUD panels inside the viewport (and outside mobile safe-area insets).
+## `forced_size` lets tests lay out against another resolution.
+func _layout(forced_size := Vector2.ZERO) -> void:
+	if _root == null or _info_panel == null or _gauge_panel == null or _hint_panel == null:
+		return
+	var vp := get_viewport()
+	var size := forced_size
+	if size.x <= 0.0 or size.y <= 0.0:
+		size = vp.get_visible_rect().size if vp != null else Vector2(1280, 720)
+	var s := maxf(0.1, _root.scale.x)
+	var local := size / s
+	var safe := _safe_margins() / s
+	# Small landscape phones: shrink the panels so the gauge and prompt panel never overlap.
+	var k := clampf(minf(size.x / 1280.0, size.y / 720.0), 0.55, 1.0)
+	var pad := 24.0
+	_info_panel.scale = Vector2(k, k)
+	_info_panel.position = Vector2(safe.x + pad / s, safe.y + 20.0 / s)
+	var gauge_size := Vector2(316.0, 154.0)
+	_gauge_panel.scale = Vector2(k, k)
+	_gauge_panel.position = Vector2(local.x - safe.z - (pad + gauge_size.x * k) / s, local.y - safe.w - (pad + gauge_size.y * k) / s)
+	var hint_h := 92.0
+	var hint_w := clampf(local.x - safe.x - safe.z - (pad * 3.0 + gauge_size.x * k) / s, 180.0 / s, 616.0 / s)
+	_hint_panel.position = Vector2(safe.x + pad / s, local.y - safe.w - (pad + hint_h) / s)
+	_hint_panel.size = Vector2(hint_w, hint_h / s)
+
+
+## Safe-area margins in viewport pixels: Vector4(left, top, right, bottom).
+func _safe_margins() -> Vector4:
+	var m := Vector4(12.0, 8.0, 12.0, 12.0)
+	if DisplayServer.get_name() == "headless" or not OS.has_feature("mobile"):
+		return m
+	var safe := DisplayServer.get_display_safe_area()
+	var screen := DisplayServer.screen_get_size()
+	var vp := get_viewport()
+	if screen.x <= 0 or screen.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0 or vp == null:
+		return m
+	var win := vp.get_visible_rect().size
+	var sx := win.x / float(screen.x)
+	var sy := win.y / float(screen.y)
+	m.x = maxf(12.0, float(safe.position.x) * sx)
+	m.y = maxf(8.0, float(safe.position.y) * sy)
+	m.z = maxf(12.0, float(screen.x - safe.end.x) * sx)
+	m.w = maxf(12.0, float(screen.y - safe.end.y) * sy)
+	return m
 
 
 func bind(target_vehicle: BaseVehicle, target_camera: VelocityCameraRig) -> void:
@@ -65,29 +152,25 @@ func _build() -> void:
 	_root.add_child(_boost_flash)
 
 	# --- top-left: car + camera ---
-	var info := _make_panel(_root)
-	info.position = Vector2(24, 20)
+	_info_panel = _make_panel(_root)
+	_info_panel.position = Vector2(24, 20)
 	var info_box := VBoxContainer.new()
 	info_box.add_theme_constant_override("separation", 2)
-	info.add_child(info_box)
+	_info_panel.add_child(info_box)
 	_car_label = _make_label("", 20, COLOR_TEXT)
 	info_box.add_child(_car_label)
 	_cam_label = _make_label("", 14, COLOR_DIM)
 	info_box.add_child(_cam_label)
+	_gps_label = _make_label("", 14, COLOR_GOLD)
+	_gps_label.visible = false
+	info_box.add_child(_gps_label)
 
-	# --- bottom-right: gauges ---
-	var gauge := _make_panel(_root)
-	gauge.anchor_left = 1.0
-	gauge.anchor_top = 1.0
-	gauge.anchor_right = 1.0
-	gauge.anchor_bottom = 1.0
-	gauge.offset_left = -340
-	gauge.offset_top = -178
-	gauge.offset_right = -24
-	gauge.offset_bottom = -24
+	# --- bottom-right: gauges (positioned by _layout) ---
+	_gauge_panel = _make_panel(_root)
+	_gauge_panel.position = Vector2(940, 542)
 	var g_box := VBoxContainer.new()
 	g_box.add_theme_constant_override("separation", 6)
-	gauge.add_child(g_box)
+	_gauge_panel.add_child(g_box)
 
 	var top_row := HBoxContainer.new()
 	top_row.add_theme_constant_override("separation", 12)
@@ -113,15 +196,11 @@ func _build() -> void:
 
 	# --- bottom-left: adaptive input prompts ---
 	_hint_panel = _make_panel(_root)
-	_hint_panel.anchor_left = 0.0
-	_hint_panel.anchor_top = 1.0
-	_hint_panel.anchor_bottom = 1.0
-	_hint_panel.offset_left = 24
-	_hint_panel.offset_top = -116
-	_hint_panel.offset_right = 640
-	_hint_panel.offset_bottom = -24
+	_hint_panel.position = Vector2(24, 604)
+	_hint_panel.size = Vector2(616, 92)
 	_hint_label = _make_label("", 14, COLOR_DIM)
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_hint_panel.add_child(_hint_label)
 
 	# --- mobile touch controls (only shown when the platform reports touch) ---
@@ -315,6 +394,7 @@ func _on_setting_changed(key: StringName, _value: Variant) -> void:
 func _apply_scale() -> void:
 	var scale_value := clampf(float(Settings.get_value(&"interface/hud_scale", 1.0)), 0.7, 1.5)
 	_root.scale = Vector2(scale_value, scale_value)
+	_layout()
 	if bool(Settings.get_value(&"interface/show_hud", true)):
 		visible = true
 

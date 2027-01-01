@@ -67,6 +67,8 @@ dist/
 !**/.godot/global_script_class_cache.cfg
 *.translation
 export_presets.cfg
+# ...but the Android export preset is project configuration and must be committed.
+!export_presets.cfg
 # Uncomment if using Godot:
 # *.import
 
@@ -140,6 +142,11 @@ node_modules/
 *.key
 credentials.json
 secrets.json
+# Android signing keystores and their passwords never go into the repository.
+*.keystore
+*.jks
+keystore.properties
+build/
 
 # === Large Binary Assets (use Git LFS instead) ===
 # Uncomment and configure with Git LFS for your project:

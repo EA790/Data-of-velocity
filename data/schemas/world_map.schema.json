@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://velocity.local/schemas/world_map.schema.json",
+  "title": "Velocity world map",
+  "description": "Data-driven definition of the Seahill Cities open world: districts, moods, chunk streaming radii, connector splines and GPS speeds. Adding a district is a config-only change.",
+  "type": "object",
+  "required": ["version", "districts", "connectors", "gps", "attribution"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "units": {
+      "type": "object",
+      "properties": { "distance": { "type": "string" }, "speed": { "type": "string" } }
+    },
+    "attribution": {
+      "type": "object",
+      "required": ["source", "licence", "credit"],
+      "properties": {
+        "source": { "type": "string" },
+        "licence": { "type": "string" },
+        "credit": { "type": "string", "description": "Id of the matching entry in data/credits.json" }
+      }
+    },
+    "gps": {
+      "type": "object",
+      "required": ["default_speed_kmh", "kind_speed_kmh"],
+      "properties": {
+        "snap_radius_m": { "type": "number", "minimum": 0 },
+        "default_speed_kmh": { "type": "number", "exclusiveMinimum": 0 },
+        "kind_speed_kmh": {
+          "type": "object",
+          "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "default_streaming": { "$ref": "#/$defs/streaming" },
+    "districts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/district" }
+    },
+    "connectors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/connector" }
+    },
+    "future_expansion": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "note": { "type": "string" },
+        "slots": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "world_offset"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+              "name": { "type": "string" },
+              "kind": { "type": "string" },
+              "inspiration": { "type": "string" },
+              "world_offset": { "$ref": "#/$defs/vec2" },
+              "enabled": { "type": "boolean" },
+              "streaming": { "$ref": "#/$defs/streaming" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec2": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "colorname": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "streaming": {
+      "type": "object",
+      "required": ["chunk_size_m", "grid_cols", "grid_rows", "load_radius_m", "unload_radius_m"],
+      "properties": {
+        "chunk_size_m": { "type": "number", "minimum": 40, "maximum": 500 },
+        "grid_cols": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "grid_rows": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "load_radius_m": { "type": "number", "minimum": 50 },
+        "unload_radius_m": { "type": "number", "minimum": 50 },
+        "max_loads_per_update": { "type": "integer", "minimum": 1, "maximum": 16 }
+      }
+    },
+    "mood": {
+      "type": "object",
+      "required": ["sky_preset", "time_of_day", "sun_elevation_deg", "sun_azimuth_deg", "sun_energy", "sky_top", "sky_horizon"],
+      "description": "Sky and time-of-day mood tags applied to the WorldEnvironment and sun when this district is the closest one.",
+      "properties": {
+        "sky_preset": { "type": "string", "description": "Free-form tag, e.g. coastal_morning, industrial_overcast, mountain_golden_hour, desert_noon, old_town_dusk, corniche_sunset" },
+        "time_of_day": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+        "sun_elevation_deg": { "type": "number", "minimum": -90, "maximum": 90 },
+        "sun_azimuth_deg": { "type": "number", "minimum": -180, "maximum": 180 },
+        "sun_energy": { "type": "number", "minimum": 0, "maximum": 4 },
+        "sky_top": { "$ref": "#/$defs/colorname" },
+        "sky_horizon": { "$ref": "#/$defs/colorname" },
+        "ground_horizon": { "$ref": "#/$defs/colorname" },
+        "fog_color": { "$ref": "#/$defs/colorname" },
+        "fog_density": { "type": "number", "minimum": 0, "maximum": 0.02 },
+        "ambient_energy": { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "district": {
+      "type": "object",
+      "required": ["id", "name", "world_offset", "mood", "streaming", "seahill", "spawn_offset"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string" },
+        "region": { "type": "string" },
+        "kind": { "type": "string", "enum": ["bay", "industrial", "mountain", "desert", "old_town", "corniche"] },
+        "inspiration": { "type": "string" },
+        "world_offset": { "$ref": "#/$defs/vec2", "description": "District centre in world X/Z metres" },
+        "spawn_offset": { "$ref": "#/$defs/vec2", "description": "Player spawn in world X/Z metres" },
+        "ground": { "$ref": "#/$defs/colorname", "description": "Placeholder ground colour used until the Seahill .glb is imported" },
+        "mood": { "$ref": "#/$defs/mood" },
+        "streaming": { "$ref": "#/$defs/streaming" },
+        "seahill": {
+          "type": "object",
+          "required": ["glb_path", "imported"],
+          "properties": {
+            "glb_path": { "type": "string" },
+            "imported": { "type": "boolean", "description": "True once the real .glb exists; until then placeholder slabs are generated" }
+          }
+        }
+      }
+    },
+    "connector": {
+      "type": "object",
+      "required": ["id", "from", "to", "kind", "points"],
+      "description": "Road spline between two districts. Points are world X/Z metres; the first point is the from-district centre, the last the to-district centre. Also the GPS graph edges.",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "kind": { "type": "string", "enum": ["highway", "corniche", "urban", "touge"] },
+        "width_m": { "type": "number", "minimum": 4, "maximum": 30 },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/vec2" }
+        }
+      }
+    }
+  }
+}
