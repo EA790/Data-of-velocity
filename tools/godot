@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Pinned Godot runner for this studio.
+#
+#   tools/godot --headless --path . --import
+#   tools/godot --headless --path . --quit-after 120
+#
+# Uses Godot 4.8-stable (the version pinned in project.yaml engine.version).
+# The binary is cached outside the project (~/.cache/freecode-tools/godot-4.8)
+# and fetched on first use, so a fresh Linux workspace only needs this file.
+#
+# Safe to run while `tools/bootstrap-tools.sh` is fetching in the background:
+# the fetch is serialized on a lock file, so a second caller waits for the
+# download in progress instead of starting another one.
+set -euo pipefail
+
+VERSION="4.8-stable"
+URL="https://github.com/godotengine/godot/releases/download/${VERSION}/Godot_v${VERSION}_linux.x86_64.zip"
+CACHE="${FREECODE_TOOLS_CACHE:-$HOME/.cache/freecode-tools}/godot-4.8"
+BIN="$CACHE/godot"
+LOCK="$CACHE/.fetch.lock"
+
+mkdir -p "$CACHE"
+
+# Hold the lock for the check-and-fetch only (fd 9 is closed before exec so a
+# running game never keeps the lock).
+exec 9>"$LOCK"
+flock 9
+
+if [ ! -x "$BIN" ]; then
+  echo "tools/godot: fetching Godot ${VERSION} into $CACHE ..." >&2
+  # Download inside the cache dir so the final mv is an atomic rename on the same filesystem.
+  tmp="$(mktemp -d "$CACHE/.tmp.XXXXXX")"
+  trap 'rm -rf "$tmp"' EXIT
+  curl -fsSL -o "$tmp/godot.zip" "$URL"
+  unzip -q -o "$tmp/godot.zip" -d "$tmp"
+  chmod +x "$tmp"/Godot_v"${VERSION}"_linux.x86_64
+  mv -f "$tmp"/Godot_v"${VERSION}"_linux.x86_64 "$BIN"
+  rm -rf "$tmp"
+  trap - EXIT
+  echo "tools/godot: ready ($("$BIN" --headless --version 2>/dev/null | tail -1))" >&2
+fi
+
+exec 9>&-
+exec "$BIN" "$@"

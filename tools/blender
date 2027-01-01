@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Pinned Blender runner for this studio.
+#
+#   tools/blender --background --factory-startup --python-exit-code 1 \
+#       --python tools/asset-pipeline/blender/export_crystal.py -- --out assets/models/crystal.glb
+#
+# Uses Blender 5.3.1 LTS (the version pinned in docs/engine-reference/blender/VERSION.md).
+# The binary is cached outside the project (~/.cache/freecode-tools/blender-5.3.1)
+# and fetched + unpacked on first use (about 500 MB download, ~30-90 s extract).
+# This Linux image has no `xz` binary, so extraction goes through Python's tarfile.
+#
+# Safe to run while `tools/bootstrap-tools.sh` is fetching in the background:
+# the fetch is serialized on a lock file, so a second caller waits for the
+# download in progress instead of starting another one.
+set -euo pipefail
+
+VERSION="5.3.1"
+URL="https://download.blender.org/release/Blender5.3/blender-${VERSION}-linux-x64.tar.xz"
+CACHE="${FREECODE_TOOLS_CACHE:-$HOME/.cache/freecode-tools}/blender-${VERSION}"
+BIN="$CACHE/blender-${VERSION}-linux-x64/blender"
+LOCK="$CACHE/.fetch.lock"
+
+mkdir -p "$CACHE"
+
+# Hold the lock for the check-and-fetch only (fd 9 is closed before exec so a
+# running Blender job never keeps the lock).
+exec 9>"$LOCK"
+flock 9
+
+if [ ! -x "$BIN" ]; then
+  echo "tools/blender: fetching Blender ${VERSION} into $CACHE ..." >&2
+  # Download and extract inside the cache dir so the final mv is an atomic rename on the same filesystem.
+  tmp="$(mktemp -d "$CACHE/.tmp.XXXXXX")"
+  trap 'rm -rf "$tmp"' EXIT
+  curl -fsSL -o "$tmp/blender.tar.xz" "$URL"
+  python3 - "$tmp" <<'PY'
+import sys, tarfile
+tarfile.open(sys.argv[1] + "/blender.tar.xz").extractall(sys.argv[1])
+PY
+  rm -f "$tmp/blender.tar.xz"
+  mv -f "$tmp"/blender-${VERSION}-linux-x64 "$CACHE/"
+  rm -rf "$tmp"
+  trap - EXIT
+  echo "tools/blender: ready ($("$BIN" --version 2>/dev/null | head -1))" >&2
+fi
+
+exec 9>&-
+exec "$BIN" "$@"

@@ -1,0 +1,266 @@
+# VELOCITY — Full Project Reset, Architecture & Detailed Blender 5.3.1 Car Pipeline
+
+We are replacing the placeholder "Crystal Collector" prototype with our real game: **Velocity**, an open-world street racing game combining NFS Most Wanted 2005 + Underground 2 + Heat + Forza Horizon DNA.
+
+Before writing feature code:
+1. Check `git status` and cleanly archive/commit the current workspace state.
+2. Remove/replace all Crystal Collector prototype files (`src/main.tscn`, `src/main.gd`, `tools/asset-pipeline/blender/export_crystal.py`).
+3. Update `design/game-brief.md` with the complete Velocity specification below. Keep `assets/blender/.gdignore` intact so Godot never tries to auto-import raw `.blend` files.
+4. Use our studio workflow and agents: `godot-specialist`, `godot-gdscript-specialist`, `godot-gdextension-specialist`, `godot-shader-specialist`, and `blender-specialist` / `blender-asset` skill.
+
+---
+
+## 1. Tech Stack, Platform Targets & Coding Conventions
+- Engine: **Godot 4.8-stable** (arm64/x64).
+- Modeling & Asset Pipeline: **Blender 5.3.1 LTS** headless via `tools/blender` (Python `bpy` scripting -> glTF 2.0 `.glb` -> Godot import). Do NOT use deprecated Blender 4.x APIs (for example, `use_nodes` deprecations in Blender 5.x).
+- Languages:
+  - **GDScript (typed)**: Gameplay loop, UI, Velocity OS in-game phone, menus, Race Manager, Blacklist 15 progression, story/NPC dialogues, networking orchestration, save/load, and data loaders.
+  - **C++ (GDExtension)** under `native/` for performance-critical hot paths only: raycast suspension + tire slip math, runtime crash mesh vertex deformation, A* road pathfinding & chunk streaming acceleration, and cross-platform CPU/RAM/GPU/VRAM telemetry.
+  - **Godot Shading Language (GLSL-like)**: Clearcoat metallic car paint, carbon fiber detail maps, wet asphalt roughness/puddle reflections, windshield rain + wipers, exhaust heat haze, speed lines/radial motion blur, brake rotor glow, and taillight trails.
+  - **Python (`bpy`)**: Procedural headless car generation, LOD decimation/remeshing, UV unwrapping, material setup, hierarchy rigging, and `.glb` export.
+  - **JSON / TOML**: All data-driven content (cars, brands, Blacklist 15, races, NPCs, tuning parts, graphics presets). No hardcoded car stats or rival data in scene scripts.
+- Platforms & Unified Rendering Pipeline:
+  - Targets: **Android (Mali-G57 MC2 baseline)** + **Desktop (x64)**.
+  - Use ONE unified rendering pipeline controlled by a single `GraphicsConfig` Resource/Autoload (`Low / Medium / High / Ultra / Custom`).
+- Scale Guideline: Soft ceiling **2M LOC**; aim for clean, modular, data-driven code (no stubs, no fake assets, no duplicated scene logic).
+- Visual & Palette Direction: Muted, grounded, authentic AA/AAA look (no bright neon/AI glow clichés). Dark matte asphalt, charcoal, weathered slate, and desaturated per-screen accent colors.
+
+---
+
+## 2. Repository Structure
+    project.godot
+    design/
+      game-brief.md
+    data/
+      cars/              # First 10 cars JSON/TOML (starting with bram_r3_gt.json)
+      brands/            # 10 fictional brands & logo references
+      blacklist/         # blacklist_15.json (ranks 15 down to 1)
+      races/             # Circuit, Sprint, Drift, Free Roam definitions
+      tuning/            # Engine, Turbo, Body, Wheels, Paint data
+      graphics/          # Unified Low/Med/High/Ultra preset configs
+    src/
+      autoload/          # GraphicsConfig, PlatformCapabilities, TelemetryService, StoreService, SaveSystem, AudioManager, NetworkManager
+      core/              # Settings controller, FPS Monitor (Off/Simple/Advanced/Detailed)
+      vehicles/          # BaseVehicle scene, physics controller, suspension, gearbox, nitro, crash deformer
+      camera/            # 3rd-person orbit (360 deg + SpringArm + auto-recenter) & 1st-person cockpit (clamped +/-85 H, +/-30 V, G-force, apex look, mirrors)
+      world/             # 3 fictional connected cities (Coastal Bay, Ironworks, Touge Peaks) + chunk streaming + A* GPS
+      races/             # Race manager, Blacklist 15 ladder, free-roam activities (Speed Traps, Drift Zones, Danger Signs, Skill Chains), Photo Mode
+      ui/
+        hud/             # Adaptive HUD: Desktop (KB/Controller glyphs) & Mobile (touch controls)
+        phone/           # Velocity OS smartphone (slide-up Tween, lockscreen with real system time, colorful app grid)
+        menus/           # Main, Garage, Tuning Shop, Blacklist 15, Multiplayer, Settings
+      shaders/           # Car paint, wet asphalt, windshield rain, heat haze, speed lines, motion blur
+      net/               # ENet LAN + UDP discovery, Online public server, Custom rooms (Public/Hidden + optional password + room code), Desktop Split-Screen SubViewport
+    assets/
+      blender/.gdignore
+      models/cars/       # Exported .glb files (LOD0/LOD1/LOD2 + Interior)
+      textures/
+    tools/
+      asset-pipeline/blender/
+        build_bram_r3_gt.py
+        export_utils.py
+    native/              # C++ GDExtension source (optional hot-path module)
+
+---
+
+## 3. ULTRA-DETAILED BLENDER 5.3.1 LTS MODELING BRIEF — "BRAM R3 GT"
+
+The **Bram R3 GT** is our fictional hero coupe inspired by the BMW M3 GTR (E46) silhouette and proportions (do NOT include trademarked real-world badges or text). It must read unmistakably as a **real engineered widebody GT race car**, never a primitive box, wedge, or low-poly toy.
+
+### 3.1 Coordinate System & Exact Dimensions (Blender World Space -> Godot Export)
+- Blender uses **Z-up, -Y forward** (or +Y forward consistently mapped in glTF export with `+Y Up` enabled so Godot receives **Y-up, -Z forward**).
+- Apply all transforms (`scale = 1, 1, 1`), origin at **world ground center (0, 0, 0)** directly beneath the midpoint between axles.
+- Overall Length (**L**): `4.617 m` (front bumper lip at `Y = -2.3085 m`, rear diffuser/bumper at `Y = +2.3085 m`).
+- Base Body Width (**W_base**): `1.784 m` (`X = -0.892 m` to `+0.892 m`).
+- Widebody Fender Width (**W_wide**): `1.900 m` (`X = -0.950 m` to `+0.950 m`).
+- Overall Height (**H**): `1.345 m` (roof peak at `Z = 1.345 m`).
+- Ground Clearance: `0.095 m` (lowest chassis/skirt edge at `Z = 0.095 m`; front splitter lip may dip to `0.085 m`).
+- Wheelbase (**WB**): `2.731 m`.
+  - Front Axle Center: `Y = -1.3655 m`, `Z = 0.340 m` (wheel outer radius `0.340 m`, 19" rim diameter `0.4826 m`, tire width `0.265 m` front / `0.295 m` rear).
+  - Rear Axle Center: `Y = +1.3655 m`, `Z = 0.340 m`.
+  - Track Width (wheel centerlines): Front `X = +/-0.805 m`, Rear `X = +/-0.815 m` (flush inside widebody fenders).
+- Cabin Placement: Long cab-rearward coupe proportions.
+  - Front overhang: `0.943 m` (`Y = -2.3085` to `-1.3655`).
+  - Rear overhang: `0.943 m` (`Y = +1.3655` to `+2.3085`).
+  - Hood length: `~1.52 m` from nose to base of A-pillar (`Y = -2.26` to `-0.74`).
+  - Base of windshield (cowl): `Y = -0.74 m`, `Z = 0.87 m`.
+  - Windshield top header: `Y = -0.18 m`, `Z = 1.31 m` (rake angle ~38 deg from horizontal).
+  - Roofline peak: `Y = +0.15 m`, `Z = 1.345 m`, tapering gently down to `Y = +0.70 m`, `Z = 1.29 m`.
+  - C-pillar sweep to rear deck: `Y = +0.70 m` down to `Y = +1.62 m`, `Z = 0.94 m`.
+  - Rear trunk deck: `Y = +1.62 m` to `+2.20 m`, subtle lip drop at tail (`Z = 0.90 m`).
+
+### 3.2 Curve, Cross-Section & Lofting Strategy (DO NOT Use Cube Extrusions)
+Build the exterior shell in Python (`bpy` + `bmesh` + `mathutils.geometry` / Catmull-Rom or Cubic Bezier interpolation) by generating **smooth parametric longitudinal stations (cross-sections)** and lofting quads between them:
+1. **Master Half-Body Construction**: Build the right half (`X >= 0`) with clean quad topology, then apply a `Mirror` modifier (or symmetrical mesh mirror with center seam merge) after major surfacing. Ensure consistent outward face normals (`bmesh.ops.recalc_face_normals`).
+2. **Longitudinal Stations (minimum 28–36 stations along Y from `-2.3085` to `+2.3085`)**:
+   - Define smooth spline control curves for:
+     - `centerline_top(y)`: front splitter -> nose cone -> sculpted hood crown -> windshield -> roof arch -> rear glass -> trunk deck -> rear vertical fascia.
+     - `centerline_bottom(y)`: front splitter -> flat underbody floor at `Z = 0.095 m` -> rear diffuser upsweep starting at `Y = +1.70 m` up to `Z = 0.28 m` at `Y = +2.3085 m`.
+     - `beltline_z(y)` and `beltline_x(y)`: crisp horizontal shoulder line running from front headlight corner (`Z = 0.72 m`) straight along the door with slight upward kick (`Z = 0.90 m` at rear quarter).
+     - `rocker_x(y)`: lower body tuck-in tapering slightly beneath doors before flaring back out at arches.
+     - `roof_rail_x(y)`: tumblehome curve narrowing cabin width from `~0.83 m` at beltline to `~0.58 m` at roof edge.
+   - Each Y-station interpolates a rounded multi-point cross-section (14–20 vertices from bottom center up to roof/hood center) using smooth normal rounding (not flat 90-degree corners).
+3. **Subdivision & Shrinkwrap Guide Mesh**:
+   - Build a clean master guide hull (`_guide_hull`) with `Subdivision Surface` level 2 to establish continuous class-A reflections without pinching or waviness.
+   - Project/shrinkwrap separated body panels onto this guide hull (or slice cleanly from the subdivided smooth hull) so every panel seam aligns seamlessly.
+4. **Crisp Surface Creases & Character Lines**:
+   - Use edge weights / bevels (2–3 segments, width `0.004 m – 0.008 m`) on the hood power bulge, beltline shoulder crease, trunk lip, and fender arch lips so specular clearcoat highlights catch realistic edges.
+   - Apply **Weighted Normals / Smooth Shading** (`use_smooth` / sharp angle threshold or explicit custom split normals) to prevent dark shading artifacts across doors and fenders.
+
+### 3.3 Exact Wheel Arch Cutouts & Bolted Widebody Fender Flares
+- Cut true **circular/parabolic wheel arches** centered on `(Y = -1.3655, Z = 0.340)` and `(Y = +1.3655, Z = 0.340)` with inner clearance radius `R_arch = 0.375 m` (giving `~35 mm` realistic arch gap around the `0.340 m` tire).
+- Add **inner wheel well liners** (dark matte curved tubs) so you can never see through the car when orbiting the camera or turning the front wheels.
+- **Bolted Wide Fender Flares**:
+  - Separate extruded/lofted curved arch shells projecting outward from `X = 0.892 m` to `X = 0.950 m` (`+58 mm` per side).
+  - Include flattened upper mounting flange (`~0.018 m` wide) with recessed circular fastener pockets and small hexagonal/button bolt heads (6–8 bolts per arch, spaced evenly along the flare curve).
+  - Blend the lower rear edge of the front flare smoothly into a vented side-exit aero louver and sculpted side skirt (`Z = 0.095 m`).
+
+### 3.4 Signature Front, Side & Rear Features (Real 3D Geometry)
+- **Twin Rectangular Kidney-Style Grille**: Recessed dual trapezoidal-rounded openings on the front fascia (`X = +/-0.035 m` to `+/-0.305 m`, `Z = 0.43 m` to `0.58 m`) with beveled metallic surround rings (`0.014 m` thick), black vertical slats (7–8 slats per grille), and recessed dark radiator mesh backing.
+- **Quad Headlights (Housing + Projectors)**:
+  - Left/right flush housings wrapping slightly around front corners (`X = +/-0.36 m` to `+/-0.77 m`, `Z = 0.47 m` to `0.60 m`).
+  - Interior reflector buckets, **two circular/squircle projector lenses per side** with emissive ring halos (angel-eye inspired), dark chrome bezel trim, and separate slightly curved clear outer glass cover.
+- **Front Bumper, Lower Intake & Aero**:
+  - Large trapezoidal lower radiator intake with horizontal splitter bars and dark honeycomb backing.
+  - Deep carbon fiber front splitter extending `+0.045 m` forward with side dive-plane canards (`2` small angled blades per corner).
+- **Hood Power Dome & Carbon Vents**:
+  - Subtle raised center bulge tapering toward the grille.
+  - **2 symmetrical recessed louver vent clusters** (angled heat-extractor slats in carbon fiber) flanked by a small center NACA duct / latch pins.
+- **Side Windows & Hofmeister Kink**:
+  - True recessed window openings framed by slim matte black rubber trim seals.
+  - Rear quarter window MUST feature the classic **Hofmeister kink** (crisp forward-sweeping curve at the lower rear corner where it meets the C-pillar base around `Y = +0.72 m`, `Z = 0.92 m`).
+  - Aerodynamic side mirrors mounted on sculpted stalks at the A-pillar corner (`Y = -0.58 m`, `Z = 0.91 m`, extending to `X = +/-0.99 m`).
+- **Carbon Fiber Roof Panel**: Slightly recessed roof skin insert between longitudinal rain gutter rails with woven carbon fiber material.
+- **Rear Fascia, Taillights & Diffuser**:
+  - Sculpted L-shaped/wide wrap-around taillight housings with dark smoked outer lens, red LED light-bar internals, and reverse/turn lamp segments.
+  - **Rear Carbon Diffuser** integrated below the bumper (`Z = 0.11 m` to `0.33 m`) featuring **4 vertical aero strakes/fins**.
+  - **Quad Exhaust Tips**: Two twin-pipe sets (`X = +/-0.42 m` and `+/-0.51 m`, `Z = 0.19 m`, pipe radius `0.040 m`, hollowed dark inner bore with subtle metallic bevel lip).
+- **Big Rear GT Wing**:
+  - Mounted on trunk deck (`Y = +2.02 m`) via two swept CNC-style aluminum uprights (`X = +/-0.44 m`).
+  - Cambered **airfoil cross-section main plane** (span `1.68 m`, chord `0.26 m`, thickness `0.028 m`, angle of attack ~10 deg, top edge `Z = 1.24 m`).
+  - Large shaped carbon fiber endplates (`0.34 m x 0.18 m`) with chamfered corners.
+
+### 3.5 Wheels, Tires & Brakes (High-Craft Separate Parts)
+- **4 Independent Wheel Assemblies** (`Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`) with origin strictly at each wheel's rotation center for physics sync:
+  - **Tire**: Smooth revolved profile (`36` radial segments) with rounded shoulder, subtle sidewall bulge, and recessed rim protector lip (`outer R = 0.340 m`, `rim R = 0.2413 m` for 19" wheels).
+  - **Rim**: Deep-dish stepped barrel lip in satin gunmetal/dark bronze-gold edge, center hub with 5 lug nuts / center-lock nut, and **10 sculpted split/racing spokes** (`Bevel`/tapered cross-section curving cleanly from hub to outer barrel).
+  - **Brakes (non-rotating hub child)**: Cross-drilled/slotted metallic brake rotor (`R = 0.185 m`) + sculpted multi-piston brake caliper painted **metallic gold (`#D6B26E`)**. Calipers stay fixed relative to steering knuckle while rotor + rim + tire spin.
+
+### 3.6 Panel Separations & Crash Deformation Rigging (12 Panels, 4 Glass, 4 Wheels)
+Model distinct physical panel seams (`~0.004 m – 0.006 m` inset shadow gap) and export each named node separately so Godot/C++ can deform, rattle, crack, or detach them during crashes:
+- **12 Deformable Body Panels** (clean separate mesh nodes under `Body_Deformables`):
+  1. `Panel_FrontBumper`
+  2. `Panel_RearBumper`
+  3. `Panel_Hood`
+  4. `Panel_Trunk` (including wing mount points or wing as child)
+  5. `Panel_Door_L`
+  6. `Panel_Door_R`
+  7. `Panel_Fender_FL` (with bolted flare FL)
+  8. `Panel_Fender_FR` (with bolted flare FR)
+  9. `Panel_Quarter_RL` (with bolted flare RL)
+  10. `Panel_Quarter_RR` (with bolted flare RR)
+  11. `Panel_SideSkirt_L`
+  12. `Panel_SideSkirt_R`
+- **4 Separate Glass Panels** (under `Glass_Parts`):
+  1. `Glass_Windshield`
+  2. `Glass_Rear`
+  3. `Glass_Side_L`
+  4. `Glass_Side_R`
+- **4 Wheel Nodes** (under `Wheels`):
+  - `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` (plus non-spinning `Caliper_FL/FR/RL/RR` knuckles).
+- **Attached Static/Core Chassis**: `Chassis_Core`, `Roof_Carbon`, `GT_Wing`, `Exhaust_Quad`, `Headlights_L/R`, `Taillights_L/R`.
+
+### 3.7 First-Person Cockpit Interior Mesh (Separate High/Low LOD)
+Create `Interior_Hi` (shown in 1st-person) and `Interior_Lo` (simplified silhouette shown in 3rd-person to save VRAM/GPU on Mali-G57 MC2):
+- Full dark Alcantara-style curved dashboard shell matching the windshield cowl.
+- Brushed carbon fiber dash trim strip and center console with shift boot + weighted knob.
+- **2 Racing Bucket Seats** with side bolsters and harness slots.
+- **Full Tubular Roll Cage** (radius `0.022 m` dark matte steel tubes along A-pillars, roof rails, B-pillar main hoop, and diagonal rear brace visible in mirrors/windshield edges).
+- **Animated 3-Spoke Steering Wheel** (`SteeringWheel` node, origin centered on steering column axis tilted ~22 deg toward driver): wrapped dark rim with subtle **gold top-center band (`#D6B26E`)**.
+- **Gauge Cluster**: Recessed binnacle behind steering wheel with round analog RPM and Speed dials (UV-mapped for crisp emissive amber-orange night glow) + 5 small top shift-light LED meshes.
+- **Interior Mirrors & Wipers**: Rear-view mirror mounted near windshield top + side mirror reflective glass panes tagged with separate material slot (`Mat_Mirror`), plus dual windshield wiper blades (`Wiper_L`, `Wiper_R`) pivoted at cowl base.
+
+### 3.8 Livery, Materials & UV Unwrapping
+- Clean non-overlapping Box/Smart/Manual-seam UVs on body panels in `UVMap_Body` so stripes run **straight and continuous** across `FrontBumper -> Hood -> Roof -> Trunk -> RearBumper` with zero stretching.
+- Generate procedural/baked high-contrast livery texture (`2048x2048` or `1024x1024` scalable):
+  - Main body color: **Black (`#0A0A0A`)** with clearcoat.
+  - Wide dual center racing stripes: **Metallic Gold (`#D6B26E`)**.
+  - Thin crisp secondary accent stripes flanking the gold: **White (`#F4F4F4`)**.
+- Assigned Material Slots (clean names for Godot shader swap):
+  - `Mat_Body_Livery` (Clearcoat metallic black/gold/white)
+  - `Mat_CarbonFiber` (Weave normal/roughness for roof, vents, splitter, diffuser, wing endplates)
+  - `Mat_Trim_MatteBlack` (Window seals, grille backing, wheel wells, roll cage)
+  - `Mat_Metal_Brushed` (Wing uprights, exhaust lips, grille bezels)
+  - `Mat_Caliper_Gold` (`#D6B26E`)
+  - `Mat_Tire_Rubber` (High roughness `0.78`, dark charcoal `#181818`)
+  - `Mat_Glass_Exterior` (Tinted reflective, low roughness)
+  - `Mat_Glass_Interior` (High transparency for clear 1st-person view)
+  - `Mat_Headlight_Emissive`, `Mat_Taillight_Emissive`, `Mat_Dash_Amber`, `Mat_Mirror`
+
+### 3.9 LOD Budgets & glTF 2.0 Export Specification
+- **LOD0**: `30,000 – 50,000 triangles` total exterior (excluding `Interior_Hi`, which should target `8,000 – 15,000 tris`).
+- **LOD1**: `~15,000 – 20,000 triangles` (simplified bolts/louvers/spokes, `Interior_Lo`).
+- **LOD2**: `~6,000 – 9,000 triangles` (far distance / opponent LOD).
+- Export format: **glTF 2.0 Binary (`.glb`)** with `+Y Up`, apply modifiers, tangents/normals exported, PBR materials embedded.
+- Output path: `assets/models/cars/bram_r3_gt.glb` (plus `.blend` source saved in `assets/blender/bram_r3_gt.blend`, ignored by Godot).
+- Automated Blender self-check at the end of `build_bram_r3_gt.py`: print exact bounding box `(L, W_base, W_wide, H)`, wheelbase, ground clearance, per-LOD triangle count, material slot list, and confirm all 12 panels + 4 glass + 4 wheels + `SteeringWheel` exist with valid origins.
+
+---
+
+## 4. Core Game Systems & Content Requirements
+1. **First 10 Cars Roster (`data/cars/*.json` & `data/brands/*.json`)**:
+   - Fictional brands with real-counterpart-inspired colors/emblems (no official trademarks):
+     1. `Bram R3 GT` (BMW M3 GTR E46 analog — Hero car)
+     2. `Kuro S15 Spec-R` (Nissan Silvia S15 analog)
+     3. `Valkyr RS-9` (Mitsubishi Evo IX analog)
+     4. `Hoshi R34 GT-Z` (Nissan Skyline GT-R R34 analog)
+     5. `Kuroki Supra RZ` (Toyota Supra MK4 analog)
+     6. `Valenza 911 GT3-X` (Porsche 911 GT3 997 analog)
+     7. `Ironclad Musta-GT` (Ford Mustang GT 2005 analog)
+     8. `Raptor RX-8 Apex` (Mazda RX-7/RX-8 analog)
+     9. `Stratos Gallardo LP-V` (Lamborghini Gallardo analog)
+     10. `Solstice F40-R` (Ferrari F430 / Ford GT analog)
+2. **Blacklist 15 Ladder (`data/blacklist/blacklist_15.json`)**:
+   - 15 escalating rivals (`#15` to `#1`), each with: `rank`, `name`, `car_id`, `livery_preset` (muted non-bright colors), `traits` (`Sprinter`, `Drifter`, `Rough`, `Circuit`, `Cheater`, `Blocker`, etc.), `wins_required`, `bounty_required`, `portrait_path`.
+   - Examples: `#15 Tarek "Gravel" Hassan` (3 wins, 20K bounty), `#14 Nadia "Ash" Karim` (4 wins, 50K bounty), escalating up to `#1 Adam "Zero" Vance` (Bram R3 GT Hero Spec, 60 wins, 3.2M bounty).
+3. **3 Fictional Connected Cities (Open World Streaming)**:
+   - `Coastal Bay` (waterfront grid, muted blue night tone), `Ironworks` (industrial golden-sunset district), `Touge Peaks` (mountain switchbacks). Connected by highways using Chunk Streaming + A* GPS routing.
+   - Include Forza-inspired Free-Roam activities: Speed Traps, Speed Zones, Drift Zones, Danger Signs, Skill Chains, and Photo Mode.
+4. **Vehicle Physics, Audio & Cameras**:
+   - Raycast suspension, tire slip, weight transfer (body roll/dive/squat), gearbox, nitro, multi-surface physics (asphalt, dirt, gravel, grass, water), optional assists, quick rewind/soft reset.
+   - Layered engine audio (idle/low/mid/high, on-load/off-load), turbo whine/BOV, exhaust crackles, acoustic tunnel reverb zones.
+   - 3rd-person orbit camera (360 deg + SpringArm collision + auto-recenter) + 1st-person cockpit camera (clamped +/-85 deg H / +/-30 deg V, G-force/apex look, subtle head bob, mirrors scaled by `GraphicsConfig`).
+5. **In-Game Smartphone — Velocity OS (`src/ui/phone/`)**:
+   - Replaces traditional pause menu. Opened via `ESC` (KB), `Start` (Controller), or phone icon (Mobile).
+   - Smooth **slide-up `Tween` animation** showing a realistic **Lock Screen** with real device clock/date from `Time.get_datetime_dict_from_system()` + notifications, then unlocks to a colorful real-OS app grid (`Races`, `Messages`, `Invites`, `Blacklist`, `Map`, `Garage`, `Store`, `Camera`, `Settings`, `Save`, `Radio`, `Menu`) + bottom dock.
+   - **Offline**: pauses the game tree. **Online / LAN**: stays non-pausing overlay.
+6. **Settings, Telemetry & FPS Monitor**:
+   - Detailed Graphics tab: `Preset`, `Render Scale (FSR)`, `Reflections`, `Shadows`, `AO`, `AA`, `Motion Blur`, `Particle Density`, `Texture Quality`, `Draw Distance`, `Mirror Quality`, `FPS Monitor` (`Off | Simple | Advanced | Detailed`).
+   - Live footer bar displaying estimated VRAM + live **CPU / RAM / GPU** usage across Desktop & Android.
+7. **Multiplayer (`PlatformCapabilities`)**:
+   - **Mobile (Android)**: `LAN` (ENet + UDP discovery) + `Online` (hide Split-Screen).
+   - **Desktop**: `LAN` + `Split-Screen` (2–4 players via SubViewport) + `Online`.
+   - Online includes a **big Public Free Roam server** + **Custom Rooms** (`Public` listed on server browser with optional password, or `Hidden` unlisted joinable only via room code / invite link).
+8. **Optional Non-Forced Microtransactions (`StoreService`)**:
+   - All core cars, upgrades, and races are earnable via in-game cash. Mock store ready for optional cosmetics/DLC/time-savers with zero forced pop-ups.
+
+---
+
+## 5. Immediate Milestone 1 — Definition of Done
+Execute Milestone 1 completely and verify headless:
+1. Archive/commit workspace, remove Crystal Collector prototype files, and write `design/game-brief.md`.
+2. Scaffold the repository directories, autoload singletons (`GraphicsConfig`, `PlatformCapabilities`, `TelemetryService`, `StoreService`, `SaveSystem`, `AudioManager`, `NetworkManager`), `data/cars/bram_r3_gt.json`, and `data/blacklist/blacklist_15.json`.
+3. Write and run `tools/asset-pipeline/blender/build_bram_r3_gt.py` via `tools/blender --background --python ...` to generate `assets/blender/bram_r3_gt.blend` and export `assets/models/cars/bram_r3_gt.glb`.
+4. Build a playable test track scene (`src/world/test_track.tscn`) loading `bram_r3_gt.glb` inside `BaseVehicle`, supporting 10+ seconds of driving with raycast suspension, nitro, working steering wheel, 1st/3rd person Free Look camera, adaptive HUD, FPS Monitor (`Off/Simple/Advanced/Detailed`), and the animated Velocity OS phone lockscreen/home overlay.
+5. Run Godot headless import and smoke verification via `tools/godot --headless ...`, and report:
+   - Exact files created/removed.
+   - Blender verification output (bounding box dimensions, wheelbase, clearance, LOD0/1/2 triangle counts, material list, rigged panel names).
+   - Godot import errors/warnings (zero critical errors) and smoke test result.
+
+## 6. Strict Rules — What NOT To Do
+- Do NOT model cars out of primitive boxes, extruded cubes, or cartoon toy silhouettes.
+- Do NOT leave fake/placeholder assets or empty stub methods in core driving/camera/UI systems.
+- Do NOT hardcode car specs, Blacklist requirements, or platform capabilities inside scene scripts.
+- Do NOT use bright neon/glow-heavy UI palettes.
+- Do NOT enable Split-Screen on Android or use trademarked real-world car brand logos/names.
+- Do NOT use deprecated Blender 4.x APIs or place `.blend` files outside `assets/blender/.gdignore`.
