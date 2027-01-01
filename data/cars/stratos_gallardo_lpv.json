@@ -18,7 +18,7 @@
   "model": {
     "glb_path": "res://assets/models/cars/stratos_gallardo_lpv.glb",
     "livery_preset": "pearl_black",
-    "available": false,
+    "available": true,
     "lod_bias": 1.0
   },
   "performance": {
@@ -38,12 +38,12 @@
       "max_travel": 0.13
     },
     "wheels": {
-      "radius": 0.35,
-      "front_track": 1.63,
-      "rear_track": 1.62,
-      "axle_z_front": -1.31,
-      "axle_z_rear": 1.31,
-      "wheel_mount_y": 0.56
+      "radius": 0.357,
+      "front_track": 1.7,
+      "rear_track": 1.69,
+      "axle_z_front": -1.35,
+      "axle_z_rear": 1.35,
+      "wheel_mount_y": 0.61
     },
     "tire": {
       "grip_front": 1.8,

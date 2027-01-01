@@ -29,7 +29,7 @@ and rep in free-roam activities, upgrade in the garage, and climb the **Blacklis
 ## Features
 
 - [x] **F1 — Foundation:** project configured for Godot 4.8 mobile renderer, 9 autoloads (`GraphicsConfig`,
-      `PlatformCapabilities`, `TelemetryService`, `StoreService`, `SaveSystem`, `AudioManager`, `NetworkManager`,
+      `PlatformCapabilities`, `TelemetryService`, `StoreService` (cash-only Shop/Dealer), `AudioManager`, `NetworkManager`,
       `Settings`, `FpsMonitor`), JSON schemas + data for cars, brands, Blacklist, races, tuning, graphics.
 - [x] **F2 — Hero car pipeline:** `build_bram_r3_gt.py` generates the Bram R3 GT in headless Blender, exports
       `assets/models/cars/bram_r3_gt.glb` (`LOD0/LOD1/LOD2/Interior_Hi/Interior_Lo`), self-checks dimensions
@@ -39,12 +39,27 @@ and rep in free-roam activities, upgrade in the garage, and climb the **Blacklis
       FPS monitor (`Off/Simple/Advanced/Detailed`) and the Velocity OS phone overlay (lockscreen + app grid).
 - [ ] **F4 — Vehicle physics polish:** weight transfer, multi-surface handling, assists, rewind/soft reset,
       layered engine audio.
-- [ ] **F5 — Open world:** Coastal Bay, Ironworks, Touge Peaks — chunk streaming, A* GPS, free-roam activities.
+- [ ] **F5 — Open world (6 Seahill Cities districts, data-driven):** Coastal Bay, Ironworks, Touge Peaks,
+      Hyperway Hub, Old Town Technical, Bayfront Corniche — linked by Path3D highways/bridges and Touge/forest
+      corridors (ynkbms Realistic Forest Pack via MultiMeshInstance3D). Defined in `data/world/world_map.json`;
+      the chunk streamer and GPS read the config so 4 smaller towns / rural camps can be added later without
+      code changes.
 - [ ] **F6 — Progression:** Race manager, Circuit/Sprint/Drift/Free-Roam events, Blacklist 15 ladder, garage,
       tuning shop, economy.
 - [ ] **F7 — Multiplayer:** LAN (ENet + UDP discovery), online public server + custom rooms, Desktop split-screen.
-- [ ] **F8 — Velocity OS apps:** Races, Messages, Invites, Blacklist, Map, Garage, Store, Camera, Settings, Save,
-      Radio, Menu — wired to real game systems.
+- [ ] **F8 — Velocity OS apps:** Races, Messages, Invites, Blacklist, Map, Garage, Shop, Dealer, Camera, Settings,
+      Save, Radio, Menu — wired to real game systems. Shop and Dealer sell late-game money sinks (car/event
+      packs, rare skins, body kits, time-savers) for earned in-game credits only.
+
+## Economy & licensing (locked)
+
+- Velocity is **free and non-commercial**: no real-money purchases, no premium currency, no Play Billing or
+  external checkout hooks, no ads. All shop prices are in earned in-game credits.
+- Because use is strictly non-commercial, **CC BY-NC-SA 4.0** third-party assets (e.g. LibreCorsa's
+  non-commercial cars) are allowed alongside AGPL-3.0-or-later, CC0 and free-asset licences.
+- Every imported third-party asset is credited (author, source URL, licence, modifications) in
+  `data/credits.json` and shown on the Velocity OS Credits screen.
+- Formula 1 / open-wheel cars are excluded from the asset pool.
 
 ## Build order
 

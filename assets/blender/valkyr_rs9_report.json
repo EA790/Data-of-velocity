@@ -1,0 +1,150 @@
+{
+  "car_id": "valkyr_rs9",
+  "source": "../.cache/velocity-raw-cars/polyy/Azure Rally.glb",
+  "material_map": {
+    "Amber markers": "Mat_Headlight_Emissive",
+    "Caliper enamel": "Mat_Caliper_Gold",
+    "Cast rotor": "Mat_Metal_Brushed",
+    "Coachwork | Azure Rally": "Mat_Body_Livery",
+    "Cut metal": "Mat_Metal_Brushed.001",
+    "Daytime lights": "Mat_Headlight_Emissive.001",
+    "Forged face": "Mat_Metal_Brushed.002",
+    "Graphite lining": "Mat_Trim_MatteBlack",
+    "Gunmetal": "Mat_Metal_Brushed.003",
+    "Lamp glass": "Mat_Glass_Exterior",
+    "Light guide": "Mat_Taillight_Emissive",
+    "Powder coated barrel": "Mat_Trim_MatteBlack.001",
+    "Raised sidewall": "Mat_Tire_Rubber",
+    "Recess": "Mat_Trim_MatteBlack.002",
+    "Ruby lens": "Mat_Taillight_Emissive.001",
+    "Satin carbon": "Mat_CarbonFiber",
+    "Solar glass": "Mat_Glass_Exterior.001",
+    "Turned aluminium": "Mat_Metal_Brushed.004",
+    "Vulcanized rubber": "Mat_Tire_Rubber.001"
+  },
+  "bbox_min": [
+    -0.96,
+    -2.1203,
+    0.0
+  ],
+  "bbox_max": [
+    0.96,
+    2.2835,
+    1.4053
+  ],
+  "length_m": 4.4037,
+  "width_m": 1.9199,
+  "height_m": 1.4053,
+  "ground_clearance_m": 0.0,
+  "wheelbase_m": 2.59,
+  "wheel_origins": {
+    "Wheel_FL": [
+      -0.9481,
+      1.295,
+      0.3352
+    ],
+    "Wheel_FR": [
+      0.9481,
+      1.295,
+      0.3352
+    ],
+    "Wheel_RL": [
+      -0.9327,
+      -1.295,
+      0.3352
+    ],
+    "Wheel_RR": [
+      0.9327,
+      -1.295,
+      0.3352
+    ]
+  },
+  "wheel_radius_est_m": 0.3352,
+  "wheels": {
+    "Wheel_FL": [
+      -0.9481,
+      1.295,
+      0.3352
+    ],
+    "Wheel_FR": [
+      0.9481,
+      1.295,
+      0.3352
+    ],
+    "Wheel_RL": [
+      -0.9327,
+      -1.295,
+      0.3352
+    ],
+    "Wheel_RR": [
+      0.9327,
+      -1.295,
+      0.3352
+    ]
+  },
+  "forward_axis": "+Y (exports to Godot -Z)",
+  "lod_tris": {
+    "0": 47996,
+    "1": 23457,
+    "2": 18561,
+    "interior_hi": 0
+  },
+  "materials": [
+    "Mat_Body_Livery",
+    "Mat_Caliper_Gold",
+    "Mat_CarbonFiber",
+    "Mat_Glass_Exterior",
+    "Mat_Glass_Exterior.001",
+    "Mat_Headlight_Emissive",
+    "Mat_Headlight_Emissive.001",
+    "Mat_Metal_Brushed",
+    "Mat_Metal_Brushed.001",
+    "Mat_Metal_Brushed.002",
+    "Mat_Metal_Brushed.003",
+    "Mat_Metal_Brushed.004",
+    "Mat_Taillight_Emissive",
+    "Mat_Taillight_Emissive.001",
+    "Mat_Tire_Rubber",
+    "Mat_Tire_Rubber.001",
+    "Mat_Trim_MatteBlack",
+    "Mat_Trim_MatteBlack.001",
+    "Mat_Trim_MatteBlack.002"
+  ],
+  "nodes": {
+    "LOD0": "LOD0",
+    "LOD1": "LOD1",
+    "LOD2": "LOD2",
+    "Interior_Hi": "Interior_Hi",
+    "SteeringWheel": null,
+    "wheels": [
+      "Wheel_FL",
+      "Wheel_FR",
+      "Wheel_RL",
+      "Wheel_RR"
+    ]
+  },
+  "errors": [],
+  "export": {
+    "ok": true,
+    "kwargs": [
+      "export_animations",
+      "export_apply",
+      "export_cameras",
+      "export_extras",
+      "export_format",
+      "export_lights",
+      "export_materials",
+      "export_normals",
+      "export_tangents",
+      "export_texcoords",
+      "export_yup",
+      "filepath",
+      "use_selection"
+    ]
+  },
+  "previews": [
+    "assets/blender/previews/valkyr_rs9/front_34.png",
+    "assets/blender/previews/valkyr_rs9/side.png",
+    "assets/blender/previews/valkyr_rs9/rear_34.png"
+  ]
+}

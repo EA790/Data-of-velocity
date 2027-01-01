@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "note": "Adaptive Modular Cockpit definitions. Cars whose glb has no Interior_Hi (for example the Polyy.AI cars) get a procedural cockpit assembled from one of these modules by src/vehicles/adaptive_cockpit.gd. Coordinates are in the car's local space: x right (+x = passenger side, driver on the left), y up from the ground, z toward the rear (+z behind the driver, nose at -z). 'assignments' maps a car id to a module; cars not listed fall back to 'class_defaults' by car_class and then to 'default_module'. Glass is swapped between Mat_Glass_Exterior (third person) and Mat_Glass_Interior (first person) for every car.",
+  "default_module": "cockpit_street_coupe",
+  "class_defaults": {
+    "Street": "cockpit_street_coupe",
+    "Tuner": "cockpit_street_coupe",
+    "Muscle": "cockpit_muscle",
+    "GT": "cockpit_gt_race",
+    "Super": "cockpit_exotic",
+    "Hyper": "cockpit_exotic",
+    "Rally": "cockpit_gt_race"
+  },
+  "assignments": {
+    "valkyr_rs9": "cockpit_gt_race",
+    "solstice_f40r": "cockpit_exotic"
+  },
+  "modules": {
+    "cockpit_gt_race": {
+      "label": "GT Race",
+      "steer_ratio": 2.2,
+      "dash": { "width": 1.44, "height": 0.19, "top_y": 0.85, "front_z": -1.02, "back_z": -0.52, "color": [0.055, 0.058, 0.062] },
+      "trim_style": "carbon",
+      "trim_color": [0.085, 0.088, 0.095],
+      "accent_color": [0.95, 0.55, 0.10],
+      "wheel": { "radius": 0.155, "rim": 0.024, "hub_y": 0.79, "hub_z": -0.43, "tilt_deg": 22.0, "spokes": 3, "flat_bottom": true, "color": [0.055, 0.055, 0.06] },
+      "gauges": { "style": "digital", "count": 1, "tilt_deg": 16.0, "y": 0.845, "z": -0.84, "width": 0.34, "height": 0.105, "dial_radius": 0.052, "screen": false },
+      "seat": { "x": [-0.34, 0.34], "cushion_y": 0.42, "back_y": 0.74, "back_z": 0.46, "bucket": true, "headrest": true, "color": [0.065, 0.065, 0.07] },
+      "roll_cage": true,
+      "cabin": { "roof_y": 1.23, "roof_z": -0.36, "pillar_x_bottom": 0.62, "pillar_x_top": 0.55, "pillar_from_z": -0.94, "thickness": 0.055, "end_z": 0.95, "mirror": true }
+    },
+    "cockpit_street_coupe": {
+      "label": "Street Coupe",
+      "steer_ratio": 2.6,
+      "dash": { "width": 1.50, "height": 0.22, "top_y": 0.92, "front_z": -1.02, "back_z": -0.48, "color": [0.075, 0.075, 0.08] },
+      "trim_style": "alu",
+      "trim_color": [0.42, 0.44, 0.46],
+      "accent_color": [0.95, 0.72, 0.22],
+      "wheel": { "radius": 0.18, "rim": 0.028, "hub_y": 0.835, "hub_z": -0.43, "tilt_deg": 24.0, "spokes": 3, "flat_bottom": false, "color": [0.06, 0.06, 0.065] },
+      "gauges": { "style": "analog", "count": 2, "tilt_deg": 14.0, "y": 0.905, "z": -0.86, "width": 0.40, "height": 0.11, "dial_radius": 0.052, "screen": true },
+      "seat": { "x": [-0.35, 0.35], "cushion_y": 0.45, "back_y": 0.78, "back_z": 0.50, "bucket": false, "headrest": true, "color": [0.10, 0.10, 0.11] },
+      "roll_cage": false,
+      "cabin": { "roof_y": 1.27, "roof_z": -0.34, "pillar_x_bottom": 0.66, "pillar_x_top": 0.58, "pillar_from_z": -0.95, "thickness": 0.065, "end_z": 1.0, "mirror": true }
+    },
+    "cockpit_muscle": {
+      "label": "Muscle",
+      "steer_ratio": 3.0,
+      "dash": { "width": 1.56, "height": 0.25, "top_y": 0.95, "front_z": -1.04, "back_z": -0.46, "color": [0.05, 0.048, 0.046] },
+      "trim_style": "chrome",
+      "trim_color": [0.72, 0.73, 0.75],
+      "accent_color": [0.98, 0.32, 0.16],
+      "wheel": { "radius": 0.195, "rim": 0.022, "hub_y": 0.845, "hub_z": -0.45, "tilt_deg": 26.0, "spokes": 3, "flat_bottom": false, "color": [0.075, 0.06, 0.052] },
+      "gauges": { "style": "analog", "count": 2, "tilt_deg": 10.0, "y": 0.905, "z": -0.88, "width": 0.42, "height": 0.11, "dial_radius": 0.062, "screen": false },
+      "seat": { "x": [-0.36, 0.36], "cushion_y": 0.46, "back_y": 0.80, "back_z": 0.52, "bucket": false, "headrest": false, "color": [0.17, 0.10, 0.075] },
+      "roll_cage": false,
+      "cabin": { "roof_y": 1.28, "roof_z": -0.38, "pillar_x_bottom": 0.68, "pillar_x_top": 0.60, "pillar_from_z": -0.96, "thickness": 0.07, "end_z": 1.02, "mirror": true }
+    },
+    "cockpit_exotic": {
+      "label": "Exotic",
+      "steer_ratio": 2.0,
+      "dash": { "width": 1.40, "height": 0.17, "top_y": 0.81, "front_z": -1.00, "back_z": -0.50, "color": [0.04, 0.042, 0.045] },
+      "trim_style": "carbon",
+      "trim_color": [0.07, 0.072, 0.078],
+      "accent_color": [0.20, 0.85, 0.78],
+      "wheel": { "radius": 0.15, "rim": 0.026, "hub_y": 0.765, "hub_z": -0.39, "tilt_deg": 20.0, "spokes": 3, "flat_bottom": true, "color": [0.045, 0.045, 0.05] },
+      "gauges": { "style": "digital", "count": 1, "tilt_deg": 15.0, "y": 0.80, "z": -0.82, "width": 0.38, "height": 0.09, "dial_radius": 0.048, "screen": false },
+      "seat": { "x": [-0.33, 0.33], "cushion_y": 0.40, "back_y": 0.70, "back_z": 0.44, "bucket": true, "headrest": true, "color": [0.055, 0.055, 0.06] },
+      "roll_cage": false,
+      "cabin": { "roof_y": 1.12, "roof_z": -0.42, "pillar_x_bottom": 0.60, "pillar_x_top": 0.50, "pillar_from_z": -0.92, "thickness": 0.055, "end_z": 0.92, "mirror": false }
+    }
+  }
+}

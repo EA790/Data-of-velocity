@@ -1,0 +1,152 @@
+{
+  "car_id": "solstice_f40r",
+  "source": "../.cache/velocity-raw-cars/polyy/Amber V12.glb",
+  "material_map": {
+    "Amber markers": "Mat_Headlight_Emissive",
+    "Black chrome.001": "Mat_Metal_Brushed",
+    "Caliper enamel": "Mat_Caliper_Gold",
+    "Cast rotor": "Mat_Metal_Brushed.001",
+    "Coachwork | Amber V12": "Mat_Headlight_Emissive.001",
+    "Cut metal": "Mat_Metal_Brushed.002",
+    "Daytime lights": "Mat_Headlight_Emissive.002",
+    "Forged face": "Mat_Metal_Brushed.003",
+    "Graphite lining": "Mat_Trim_MatteBlack",
+    "Gunmetal": "Mat_Metal_Brushed.004",
+    "Lamp glass": "Mat_Glass_Exterior",
+    "Light guide": "Mat_Taillight_Emissive",
+    "Powder coated barrel": "Mat_Trim_MatteBlack.001",
+    "Raised sidewall": "Mat_Tire_Rubber",
+    "Recess": "Mat_Trim_MatteBlack.002",
+    "Ruby lens": "Mat_Taillight_Emissive.001",
+    "Satin carbon": "Mat_CarbonFiber",
+    "Shut lines.001": "Mat_Trim_MatteBlack.003",
+    "Turned aluminium": "Mat_Metal_Brushed.005",
+    "Vulcanized rubber": "Mat_Tire_Rubber.001"
+  },
+  "bbox_min": [
+    -1.019,
+    -2.1285,
+    -0.0009
+  ],
+  "bbox_max": [
+    1.0192,
+    2.5307,
+    1.1437
+  ],
+  "length_m": 4.6592,
+  "width_m": 2.0383,
+  "height_m": 1.1447,
+  "ground_clearance_m": -0.0009,
+  "wheelbase_m": 2.735,
+  "wheel_origins": {
+    "Wheel_FL": [
+      -0.9259,
+      1.3675,
+      0.3432
+    ],
+    "Wheel_FR": [
+      0.9261,
+      1.3675,
+      0.3512
+    ],
+    "Wheel_RL": [
+      -0.9889,
+      -1.3675,
+      0.3432
+    ],
+    "Wheel_RR": [
+      0.9891,
+      -1.3675,
+      0.3512
+    ]
+  },
+  "wheel_radius_est_m": 0.3521,
+  "wheels": {
+    "Wheel_FL": [
+      -0.9259,
+      1.3675,
+      0.3432
+    ],
+    "Wheel_FR": [
+      0.9261,
+      1.3675,
+      0.3512
+    ],
+    "Wheel_RL": [
+      -0.9889,
+      -1.3675,
+      0.3432
+    ],
+    "Wheel_RR": [
+      0.9891,
+      -1.3675,
+      0.3512
+    ]
+  },
+  "forward_axis": "+Y (exports to Godot -Z)",
+  "lod_tris": {
+    "0": 47999,
+    "1": 23127,
+    "2": 18745,
+    "interior_hi": 0
+  },
+  "materials": [
+    "Mat_Caliper_Gold",
+    "Mat_CarbonFiber",
+    "Mat_Glass_Exterior",
+    "Mat_Headlight_Emissive",
+    "Mat_Headlight_Emissive.001",
+    "Mat_Headlight_Emissive.002",
+    "Mat_Metal_Brushed",
+    "Mat_Metal_Brushed.001",
+    "Mat_Metal_Brushed.002",
+    "Mat_Metal_Brushed.003",
+    "Mat_Metal_Brushed.004",
+    "Mat_Metal_Brushed.005",
+    "Mat_Taillight_Emissive",
+    "Mat_Taillight_Emissive.001",
+    "Mat_Tire_Rubber",
+    "Mat_Tire_Rubber.001",
+    "Mat_Trim_MatteBlack",
+    "Mat_Trim_MatteBlack.001",
+    "Mat_Trim_MatteBlack.002",
+    "Mat_Trim_MatteBlack.003"
+  ],
+  "nodes": {
+    "LOD0": "LOD0",
+    "LOD1": "LOD1",
+    "LOD2": "LOD2",
+    "Interior_Hi": "Interior_Hi",
+    "SteeringWheel": null,
+    "wheels": [
+      "Wheel_FL",
+      "Wheel_FR",
+      "Wheel_RL",
+      "Wheel_RR"
+    ]
+  },
+  "errors": [],
+  "export": {
+    "ok": true,
+    "kwargs": [
+      "export_animations",
+      "export_apply",
+      "export_cameras",
+      "export_extras",
+      "export_format",
+      "export_lights",
+      "export_materials",
+      "export_normals",
+      "export_tangents",
+      "export_texcoords",
+      "export_yup",
+      "filepath",
+      "use_selection"
+    ]
+  },
+  "previews": [
+    "assets/blender/previews/solstice_f40r/front_34.png",
+    "assets/blender/previews/solstice_f40r/side.png",
+    "assets/blender/previews/solstice_f40r/rear_34.png"
+  ]
+}

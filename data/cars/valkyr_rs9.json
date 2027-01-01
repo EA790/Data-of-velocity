@@ -18,7 +18,7 @@
   "model": {
     "glb_path": "res://assets/models/cars/valkyr_rs9.glb",
     "livery_preset": "granite_red",
-    "available": false,
+    "available": true,
     "lod_bias": 1.0
   },
   "performance": {
@@ -38,12 +38,12 @@
       "max_travel": 0.18
     },
     "wheels": {
-      "radius": 0.32,
-      "front_track": 1.53,
-      "rear_track": 1.53,
-      "axle_z_front": -1.31,
-      "axle_z_rear": 1.31,
-      "wheel_mount_y": 0.52
+      "radius": 0.335,
+      "front_track": 1.896,
+      "rear_track": 1.865,
+      "axle_z_front": -1.295,
+      "axle_z_rear": 1.295,
+      "wheel_mount_y": 0.59
     },
     "tire": {
       "grip_front": 1.6,

@@ -18,7 +18,7 @@
   "model": {
     "glb_path": "res://assets/models/cars/solstice_f40r.glb",
     "livery_preset": "rosso_muted",
-    "available": false,
+    "available": true,
     "lod_bias": 1.0
   },
   "performance": {
@@ -38,12 +38,12 @@
       "max_travel": 0.12
     },
     "wheels": {
-      "radius": 0.35,
-      "front_track": 1.64,
-      "rear_track": 1.63,
-      "axle_z_front": -1.32,
-      "axle_z_rear": 1.32,
-      "wheel_mount_y": 0.56
+      "radius": 0.347,
+      "front_track": 1.852,
+      "rear_track": 1.978,
+      "axle_z_front": -1.3675,
+      "axle_z_rear": 1.3675,
+      "wheel_mount_y": 0.6
     },
     "tire": {
       "grip_front": 1.86,

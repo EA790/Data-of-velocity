@@ -39,7 +39,7 @@ Before writing feature code:
       tuning/            # Engine, Turbo, Body, Wheels, Paint data
       graphics/          # Unified Low/Med/High/Ultra preset configs
     src/
-      autoload/          # GraphicsConfig, PlatformCapabilities, TelemetryService, StoreService, SaveSystem, AudioManager, NetworkManager
+      autoload/          # GraphicsConfig, PlatformCapabilities, TelemetryService, StoreService (cash-only shop), SaveSystem, AudioManager, NetworkManager
       core/              # Settings controller, FPS Monitor (Off/Simple/Advanced/Detailed)
       vehicles/          # BaseVehicle scene, physics controller, suspension, gearbox, nitro, crash deformer
       camera/            # 3rd-person orbit (360 deg + SpringArm + auto-recenter) & 1st-person cockpit (clamped +/-85 H, +/-30 V, G-force, apex look, mirrors)
@@ -232,7 +232,7 @@ Create `Interior_Hi` (shown in 1st-person) and `Interior_Lo` (simplified silhoue
    - 3rd-person orbit camera (360 deg + SpringArm collision + auto-recenter) + 1st-person cockpit camera (clamped +/-85 deg H / +/-30 deg V, G-force/apex look, subtle head bob, mirrors scaled by `GraphicsConfig`).
 5. **In-Game Smartphone — Velocity OS (`src/ui/phone/`)**:
    - Replaces traditional pause menu. Opened via `ESC` (KB), `Start` (Controller), or phone icon (Mobile).
-   - Smooth **slide-up `Tween` animation** showing a realistic **Lock Screen** with real device clock/date from `Time.get_datetime_dict_from_system()` + notifications, then unlocks to a colorful real-OS app grid (`Races`, `Messages`, `Invites`, `Blacklist`, `Map`, `Garage`, `Store`, `Camera`, `Settings`, `Save`, `Radio`, `Menu`) + bottom dock.
+   - Smooth **slide-up `Tween` animation** showing a realistic **Lock Screen** with real device clock/date from `Time.get_datetime_dict_from_system()` + notifications, then unlocks to a colorful real-OS app grid (`Races`, `Messages`, `Invites`, `Blacklist`, `Map`, `Garage`, `Shop`, `Dealer`, `Camera`, `Settings`, `Save`, `Radio`, `Menu`) + bottom dock.
    - **Offline**: pauses the game tree. **Online / LAN**: stays non-pausing overlay.
 6. **Settings, Telemetry & FPS Monitor**:
    - Detailed Graphics tab: `Preset`, `Render Scale (FSR)`, `Reflections`, `Shadows`, `AO`, `AA`, `Motion Blur`, `Particle Density`, `Texture Quality`, `Draw Distance`, `Mirror Quality`, `FPS Monitor` (`Off | Simple | Advanced | Detailed`).
@@ -241,8 +241,18 @@ Create `Interior_Hi` (shown in 1st-person) and `Interior_Lo` (simplified silhoue
    - **Mobile (Android)**: `LAN` (ENet + UDP discovery) + `Online` (hide Split-Screen).
    - **Desktop**: `LAN` + `Split-Screen` (2–4 players via SubViewport) + `Online`.
    - Online includes a **big Public Free Roam server** + **Custom Rooms** (`Public` listed on server browser with optional password, or `Hidden` unlisted joinable only via room code / invite link).
-8. **Optional Non-Forced Microtransactions (`StoreService`)**:
-   - All core cars, upgrades, and races are earnable via in-game cash. Mock store ready for optional cosmetics/DLC/time-savers with zero forced pop-ups.
+8. **Cash-Only Late-Game Shop (`StoreService`) — no microtransactions**:
+   - Velocity is free and non-commercial: zero real-money pricing, no premium currency, no Play Billing / external checkout, no ads. CC BY-NC-SA 4.0 assets are allowed under this model.
+   - All core cars, upgrades, and races are earnable via in-game cash. The Shop and Dealer apps sell late-game money sinks only — DLC car/event packs (~1M-2.5M credits), rare skins/liveries and body kits (~150K-500K), and time-savers (map reveals, temporary bounty boosts, garage transport) — all bought strictly with earned in-game credits, with zero forced pop-ups.
+
+## 4b. World Map Scope — 6 Seahill Cities Districts (data-driven)
+
+- The core open world is locked to 6 connected Seahill Cities districts (about 1.5-2 km each), defined in `data/world/world_map.json`:
+  1. `Coastal Bay` (Tokyo / Hong Kong)  2. `Ironworks` (London / New York)  3. `Touge Peaks` (San Francisco / Lisbon)
+  4. `Hyperway Hub` (Dubai)  5. `Old Town Technical` (Prague / Milan)  6. `Bayfront Corniche` (Alexandria)
+- Districts are linked by `Path3D` spline highways, bridges and Touge/forest corridors; forests are scattered with the ynkbms Realistic Forest Pack via `MultiMeshInstance3D`.
+- The chunk streamer and GPS route over the config, so 4 smaller towns / rural camps can be added later as new JSON entries without touching streaming or GPS code. Those 4 towns are NOT built yet.
+- Map data is © OpenStreetMap contributors (ODbL); attribution is listed in `data/credits.json`.
 
 ---
 

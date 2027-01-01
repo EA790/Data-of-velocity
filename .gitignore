@@ -177,3 +177,11 @@ $RECYCLE.BIN/
 # Godot import cache and generated files
 .godot/
 *.import
+
+# External car pack raw downloads live in ~/.cache/velocity-raw-cars (tools/asset-pipeline/fetch_external_packs.sh)
+assets/blender/raw_cars/
+# Large generated .blend sources stay on disk but are not committed
+assets/blender/stratos_gallardo_lpv.blend
+assets/blender/valkyr_rs9.blend
+assets/blender/solstice_f40r.blend
+assets/blender/valenza_911_gt3x.blend

@@ -30,6 +30,7 @@ var car_model: Node3D
 var _lod_roots: Dictionary = {}
 var _interior_hi: Node3D
 var _interior_lo: Node3D
+var _adaptive_cockpit: AdaptiveCockpit
 var steering_wheel: Node3D
 var _steering_wheel_base: Vector3
 var _steer_wheel_ratio: float = 2.4
@@ -169,6 +170,10 @@ func _build_visual_model() -> void:
 	_lod_roots[2] = _find_child_prefix(car_model, "LOD2")
 	_interior_hi = _find_child_prefix(car_model, "Interior_Hi") as Node3D
 	_interior_lo = _find_child_prefix(car_model, "Interior_Lo") as Node3D
+	# Older exports can carry an empty Interior_Hi node for interior-less cars; treat it
+	# as "no interior" so the Adaptive Modular Cockpit is installed instead.
+	if _interior_hi != null and _geometry_descendants(_interior_hi).is_empty():
+		_interior_hi = null
 	if _interior_hi != null:
 		steering_wheel = _find_child_prefix(_interior_hi, "SteeringWheel") as Node3D
 	if steering_wheel != null:
@@ -177,6 +182,25 @@ func _build_visual_model() -> void:
 		_interior_hi.visible = false
 	if _interior_lo != null:
 		_interior_lo.visible = false
+	if _interior_hi == null:
+		_install_adaptive_cockpit()
+
+
+## Cars without an Interior_Hi node (e.g. the Polyy.AI imports) get a procedural cockpit
+## from data/cockpits/cockpits.json. Its steering wheel is driven exactly like a baked one.
+func _install_adaptive_cockpit() -> void:
+	var cockpit := AdaptiveCockpit.new()
+	cockpit.name = "AdaptiveCockpit"
+	add_child(cockpit)
+	var car_class := str(car_data.get("car_class", ""))
+	if not cockpit.setup(car_id, car_class):
+		cockpit.queue_free()
+		return
+	_adaptive_cockpit = cockpit
+	steering_wheel = cockpit.get_steering_wheel()
+	if steering_wheel != null:
+		_steering_wheel_base = steering_wheel.rotation
+	_steer_wheel_ratio = cockpit.get_steer_ratio()
 
 
 ## Builds one VehicleWheel3D per corner from the JSON dimensions, moves the glTF wheel
@@ -279,17 +303,58 @@ func _apply_lod_ranges() -> void:
 			gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 
 
-## Shows the high-detail cockpit (Interior_Hi + SteeringWheel) in first-person view.
+## Shows the high-detail cockpit (Interior_Hi + SteeringWheel, or the Adaptive Modular
+## Cockpit for cars without one) in first-person view, and swaps the glass:
+## Mat_Glass_Exterior in third person, Mat_Glass_Interior while inside the cabin.
 func set_interior_visible(show_interior: bool) -> void:
 	_interior_visible = show_interior
 	if _interior_hi != null:
 		_interior_hi.visible = show_interior
 	if _interior_lo != null:
 		_interior_lo.visible = false
+	if _adaptive_cockpit != null:
+		_adaptive_cockpit.visible = show_interior
+	AdaptiveCockpit.set_glass_interior(car_model, show_interior)
 
 
 func is_interior_visible() -> bool:
 	return _interior_visible
+
+
+## Number of wheels currently touching the ground (0-4). Useful for telemetry and HUD.
+func wheels_in_contact() -> int:
+	var count := 0
+	for w: VehicleWheel3D in wheels.values():
+		if w.is_in_contact():
+			count += 1
+	return count
+
+
+## Mean skid info across the wheels: 1.0 = full grip, lower values mean tyre slip.
+func get_skid_fraction() -> float:
+	if wheels.is_empty():
+		return 1.0
+	var total := 0.0
+	for w: VehicleWheel3D in wheels.values():
+		total += w.get_skidinfo()
+	return total / float(wheels.size())
+
+
+func is_cockpit_visible() -> bool:
+	if _adaptive_cockpit != null:
+		return _adaptive_cockpit.visible
+	if _interior_hi != null:
+		return _interior_hi.visible
+	return false
+
+
+## Cockpit source for reports/debug: adaptive module id, "Interior_Hi" or "" when none.
+func get_cockpit_id() -> String:
+	if _adaptive_cockpit != null:
+		return _adaptive_cockpit.module_id
+	if _interior_hi != null:
+		return "Interior_Hi"
+	return ""
 
 
 ## Places the car at a spawn transform (already including the static-sag height).

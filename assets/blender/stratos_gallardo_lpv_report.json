@@ -1,0 +1,196 @@
+{
+  "car_id": "stratos_gallardo_lpv",
+  "source": "../.cache/velocity-raw-cars/lc_gt3/lc-gt3.glb",
+  "material_map": {
+    "alloy_anodised": "Mat_Metal_Brushed",
+    "alloy_bare": "Mat_Metal_Brushed.001",
+    "bay_details": "Mat_Trim_MatteBlack",
+    "body_paint_primary": "Mat_Body_Livery",
+    "brake_caliper_teal": "Mat_Caliper_Gold",
+    "brake_disc_iron": "Mat_Trim_MatteBlack.001",
+    "carbon_fibre": "Mat_CarbonFiber",
+    "carbon_fibre.001": "Mat_CarbonFiber.001",
+    "dash_lcd_page": "Mat_Dash_Amber",
+    "exterior_details": "Mat_Trim_MatteBlack.002",
+    "glass_window_clear": "Mat_Glass_Exterior",
+    "glass_window_tint": "Mat_Glass_Exterior.001",
+    "grille_mesh_sheet": "Mat_Trim_MatteBlack.003",
+    "grip_suede": "Mat_Interior_Dark",
+    "hub_nut_alloy": "Mat_Metal_Brushed.002",
+    "INT_DISPLAY": "Mat_Trim_MatteBlack.004",
+    "interior_cage": "Mat_Interior_Dark.001",
+    "interior_carbon": "Mat_Interior_Dark.002",
+    "interior_details": "Mat_Interior_Dark.003",
+    "interior_flock": "Mat_Interior_Dark.004",
+    "interior_print": "Mat_Interior_Dark.005",
+    "lamp_cover_glass": "Mat_Glass_Exterior.002",
+    "lc_brakelight_blocks": "Mat_Trim_MatteBlack.005",
+    "lc_hazard_ends": "Mat_Trim_MatteBlack.006",
+    "lc_headlight_lens": "Mat_Headlight_Emissive",
+    "lc_headlight_ring": "Mat_Headlight_Emissive.001",
+    "lc_rain_light_lens": "Mat_Headlight_Emissive.002",
+    "lc_rev_led_green": "Mat_Trim_MatteBlack.007",
+    "lc_rev_led_red": "Mat_Trim_MatteBlack.008",
+    "lc_rev_led_shift": "Mat_Trim_MatteBlack.009",
+    "lc_rev_led_yellow": "Mat_Trim_MatteBlack.010",
+    "lc_side_marker": "Mat_Headlight_Emissive.003",
+    "lc_taillight_ring": "Mat_Taillight_Emissive",
+    "liner_black": "Mat_Trim_MatteBlack.011",
+    "liner_black.001": "Mat_Trim_MatteBlack.012",
+    "mirror_glass": "Mat_Glass_Interior",
+    "rim_alloy_black": "Mat_Metal_Brushed.003",
+    "seat_cloth": "Mat_Trim_MatteBlack.013",
+    "steel_dark": "Mat_Metal_Brushed.004",
+    "steer_print": "Mat_Trim_MatteBlack.014",
+    "trim_black_satin": "Mat_Trim_MatteBlack.015",
+    "tyre_rubber": "Mat_Tire_Rubber"
+  },
+  "bbox_min": [
+    -1.1051,
+    -2.3516,
+    0.0003
+  ],
+  "bbox_max": [
+    1.1051,
+    2.29,
+    1.3821
+  ],
+  "length_m": 4.6415,
+  "width_m": 2.2102,
+  "height_m": 1.3818,
+  "ground_clearance_m": 0.0003,
+  "wheelbase_m": 2.7,
+  "wheel_origins": {
+    "Wheel_FL": [
+      -0.85,
+      1.35,
+      0.3445
+    ],
+    "Wheel_FR": [
+      0.85,
+      1.35,
+      0.3445
+    ],
+    "Wheel_RL": [
+      -0.845,
+      -1.35,
+      0.357
+    ],
+    "Wheel_RR": [
+      0.845,
+      -1.35,
+      0.357
+    ]
+  },
+  "wheel_radius_est_m": 0.3567,
+  "wheels": {
+    "Wheel_FL": [
+      -0.85,
+      1.35,
+      0.3445
+    ],
+    "Wheel_FR": [
+      0.85,
+      1.35,
+      0.3445
+    ],
+    "Wheel_RL": [
+      -0.845,
+      -1.35,
+      0.357
+    ],
+    "Wheel_RR": [
+      0.845,
+      -1.35,
+      0.357
+    ]
+  },
+  "forward_axis": "+Y (exports to Godot -Z)",
+  "lod_tris": {
+    "0": 89951,
+    "1": 19053,
+    "2": 8220,
+    "interior_hi": 33759
+  },
+  "materials": [
+    "Mat_Body_Livery",
+    "Mat_Caliper_Gold",
+    "Mat_CarbonFiber",
+    "Mat_CarbonFiber.001",
+    "Mat_Dash_Amber",
+    "Mat_Glass_Exterior",
+    "Mat_Glass_Exterior.001",
+    "Mat_Glass_Exterior.002",
+    "Mat_Glass_Interior",
+    "Mat_Headlight_Emissive",
+    "Mat_Headlight_Emissive.001",
+    "Mat_Headlight_Emissive.002",
+    "Mat_Headlight_Emissive.003",
+    "Mat_Interior_Dark",
+    "Mat_Interior_Dark.001",
+    "Mat_Interior_Dark.002",
+    "Mat_Interior_Dark.003",
+    "Mat_Interior_Dark.004",
+    "Mat_Interior_Dark.005",
+    "Mat_Metal_Brushed",
+    "Mat_Metal_Brushed.001",
+    "Mat_Metal_Brushed.002",
+    "Mat_Metal_Brushed.003",
+    "Mat_Metal_Brushed.004",
+    "Mat_Taillight_Emissive",
+    "Mat_Tire_Rubber",
+    "Mat_Trim_MatteBlack",
+    "Mat_Trim_MatteBlack.001",
+    "Mat_Trim_MatteBlack.002",
+    "Mat_Trim_MatteBlack.003",
+    "Mat_Trim_MatteBlack.004",
+    "Mat_Trim_MatteBlack.005",
+    "Mat_Trim_MatteBlack.006",
+    "Mat_Trim_MatteBlack.007",
+    "Mat_Trim_MatteBlack.008",
+    "Mat_Trim_MatteBlack.009",
+    "Mat_Trim_MatteBlack.010",
+    "Mat_Trim_MatteBlack.011",
+    "Mat_Trim_MatteBlack.012",
+    "Mat_Trim_MatteBlack.013",
+    "Mat_Trim_MatteBlack.014",
+    "Mat_Trim_MatteBlack.015"
+  ],
+  "nodes": {
+    "LOD0": "LOD0",
+    "LOD1": "LOD1",
+    "LOD2": "LOD2",
+    "Interior_Hi": "Interior_Hi",
+    "SteeringWheel": "SteeringWheel",
+    "wheels": [
+      "Wheel_FL",
+      "Wheel_FR",
+      "Wheel_RL",
+      "Wheel_RR"
+    ]
+  },
+  "errors": [],
+  "export": {
+    "ok": true,
+    "kwargs": [
+      "export_animations",
+      "export_apply",
+      "export_cameras",
+      "export_extras",
+      "export_format",
+      "export_lights",
+      "export_materials",
+      "export_normals",
+      "export_tangents",
+      "export_texcoords",
+      "export_yup",
+      "filepath",
+      "use_selection"
+    ]
+  },
+  "previews": [
+    "assets/blender/previews/stratos_gallardo_lpv/front_34.png",
+    "assets/blender/previews/stratos_gallardo_lpv/side.png",
+    "assets/blender/previews/stratos_gallardo_lpv/rear_34.png"
+  ]
+}

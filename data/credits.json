@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "title": "Velocity \u2014 Asset Credits",
+  "intro": "Every external model, texture and sound in Velocity is listed here with its author, source and licence. The Credit screen in Velocity OS > Settings reads this file directly.",
+  "entries": [
+    {
+      "asset_id": "stratos_gallardo_lpv",
+      "category": "car",
+      "title": "LC-GT3 by LibreCorsa",
+      "attribution_text": "LC-GT3 by LibreCorsa",
+      "author": "LibreCorsa (Alp Yalay)",
+      "source_url": "https://librecorsa.org",
+      "download_url": "https://librecorsa.itch.io/lc-gt3",
+      "license": "AGPL-3.0-or-later with additional terms (credit required)",
+      "license_url": "https://github.com/librecorsa/lc-gt3/blob/main/ADDITIONAL-TERMS.md",
+      "license_files": [
+        "licenses/lc-gt3/LICENSE",
+        "licenses/lc-gt3/ADDITIONAL-TERMS.md"
+      ],
+      "requires_credit": true,
+      "modified": true,
+      "modifications": [
+        "Renamed to the fictional car Stratos Gallardo LP-V inside Velocity.",
+        "Rotated 180 degrees so the nose points to +Y (Godot -Z forward) and centred on the axles; scale unchanged (metres).",
+        "Separated the four wheels as Wheel_FL / Wheel_FR / Wheel_RL / Wheel_RR with origins at the wheel centres; steering wheel kept as SteeringWheel inside Interior_Hi.",
+        "Decimated LOD0 to about 90k triangles and generated LOD1 (~19k) and LOD2 (~8k); cockpit Interior_Hi decimated to about 34k triangles.",
+        "Material slots renamed to Velocity's Mat_* names; source textures kept.",
+        "Exported as GLB (+Y Up, tangents) for Godot 4.8."
+      ],
+      "used_by": "data/cars/stratos_gallardo_lpv.json",
+      "notes": "Credit shown on the Credits screen in Velocity OS > Settings, linking to https://librecorsa.org. The LibreCorsa name and logos are not licensed for other uses (see ADDITIONAL-TERMS.md).",
+      "lod_tris": {
+        "LOD0": 89951,
+        "LOD1": 19053,
+        "LOD2": 8220,
+        "Interior_Hi": 33759
+      },
+      "dimensions_m": {
+        "length": 4.642,
+        "width": 2.21,
+        "height": 1.382,
+        "wheelbase": 2.7
+      }
+    },
+    {
+      "asset_id": "valkyr_rs9",
+      "category": "car",
+      "title": "Azure Rally",
+      "attribution_text": "Azure Rally by Polyy.AI",
+      "author": "Polyy.AI",
+      "source_url": "https://polyyai.itch.io/25-realistic-cars",
+      "download_url": "https://polyyai.itch.io/25-realistic-cars",
+      "license": "Polyy.AI Free Asset Licence (commercial use in finished works; no standalone redistribution)",
+      "license_url": "",
+      "license_files": [
+        "licenses/polyy/LICENSE.txt"
+      ],
+      "requires_credit": true,
+      "modified": true,
+      "modifications": [
+        "Renamed to the fictional car Valkyr RS-9 inside Velocity.",
+        "Rotated -90 degrees so the nose points to +Y (Godot -Z forward), centred on the axles, tyres resting at Z=0; scale unchanged (metres).",
+        "Wheel pivots renamed Wheel_FL / Wheel_FR / Wheel_RL / Wheel_RR (wheel assemblies kept intact as children).",
+        "Decimated the 316,716-triangle source to LOD0 47,996, LOD1 23,457 and LOD2 18,561 triangles.",
+        "Material slots renamed to Velocity's Mat_* names; 2K source textures kept."
+      ],
+      "used_by": "data/cars/valkyr_rs9.json",
+      "notes": "Single-user fictional name; no real trademark or logo from the source pack is used in the game.",
+      "lod_tris": {
+        "LOD0": 47996,
+        "LOD1": 23457,
+        "LOD2": 18561
+      },
+      "dimensions_m": {
+        "length": 4.404,
+        "width": 1.92,
+        "height": 1.405,
+        "wheelbase": 2.59
+      },
+      "cockpit": "cockpit_gt_race (Adaptive Modular Cockpit; source has no interior)"
+    },
+    {
+      "asset_id": "solstice_f40r",
+      "category": "car",
+      "title": "Amber V12",
+      "attribution_text": "Amber V12 by Polyy.AI",
+      "author": "Polyy.AI",
+      "source_url": "https://polyyai.itch.io/25-realistic-cars",
+      "download_url": "https://polyyai.itch.io/25-realistic-cars",
+      "license": "Polyy.AI Free Asset Licence (commercial use in finished works; no standalone redistribution)",
+      "license_url": "",
+      "license_files": [
+        "licenses/polyy/LICENSE.txt"
+      ],
+      "requires_credit": true,
+      "modified": true,
+      "modifications": [
+        "Renamed to the fictional car Solstice F40-R inside Velocity.",
+        "Rotated -90 degrees so the nose points to +Y (Godot -Z forward), centred on the axles, tyres resting at Z=0; scale unchanged (metres).",
+        "Wheel pivots renamed Wheel_FL / Wheel_FR / Wheel_RL / Wheel_RR (wheel assemblies kept intact as children).",
+        "Decimated the 263,442-triangle source to LOD0 47,999, LOD1 23,127 and LOD2 18,745 triangles.",
+        "Material slots renamed to Velocity's Mat_* names; 2K source textures kept."
+      ],
+      "used_by": "data/cars/solstice_f40r.json",
+      "notes": "Single-user fictional name; no real trademark or logo from the source pack is used in the game.",
+      "lod_tris": {
+        "LOD0": 47999,
+        "LOD1": 23127,
+        "LOD2": 18745
+      },
+      "dimensions_m": {
+        "length": 4.659,
+        "width": 2.038,
+        "height": 1.145,
+        "wheelbase": 2.735
+      },
+      "cockpit": "cockpit_exotic (Adaptive Modular Cockpit; source has no interior)"
+    },
+    {
+      "asset_id": "bram_r3_gt",
+      "category": "car",
+      "title": "Bram R3 GT",
+      "attribution_text": "Bram R3 GT \u2014 Velocity Studio original",
+      "author": "Velocity Studio (procedural Blender build)",
+      "source_url": "tools/asset-pipeline/blender/build_bram_r3_gt.py",
+      "download_url": "",
+      "license": "Original work \u2014 Velocity Studio",
+      "license_url": "",
+      "license_files": [],
+      "requires_credit": false,
+      "modified": false,
+      "modifications": [],
+      "used_by": "data/cars/bram_r3_gt.json",
+      "notes": "Built from scratch for Velocity; fictional brand."
+    },
+    {
+      "asset_id": "seahill_cities_map",
+      "category": "map_data",
+      "title": "Seahill Cities world map data",
+      "attribution_text": "Map data \u00a9 OpenStreetMap contributors",
+      "author": "OpenStreetMap contributors",
+      "source_url": "https://www.openstreetmap.org/copyright",
+      "download_url": "",
+      "license": "ODbL 1.0 (Open Database License) \u2014 map data \u00a9 OpenStreetMap contributors",
+      "license_url": "https://opendatacommons.org/licenses/odbl/",
+      "license_files": [],
+      "requires_credit": true,
+      "modified": true,
+      "modifications": [
+        "Road geometry and district layout for the 6 Seahill Cities districts are derived from OpenStreetMap data and reduced/reshaped for the game (data/world/world_map.json)."
+      ],
+      "used_by": "data/world/world_map.json",
+      "notes": "OpenStreetMap attribution is required wherever the map data is shown; it appears here and on the in-game Credits screen."
+    },
+    {
+      "asset_id": "ynkbms_realistic_forest_pack",
+      "category": "environment",
+      "title": "Realistic Forest Pack (ynkbms)",
+      "attribution_text": "Realistic Forest Pack by ynkbms",
+      "author": "ynkbms",
+      "source_url": "https://ynkbms.itch.io/",
+      "download_url": "",
+      "license": "Free asset pack \u2014 terms to be confirmed from the pack's README before shipping models",
+      "license_url": "",
+      "license_files": [],
+      "requires_credit": true,
+      "modified": false,
+      "modifications": [
+        "Scattered via MultiMeshInstance3D in Touge/forest corridors (not yet imported in Milestone 1)."
+      ],
+      "used_by": "data/world/world_map.json",
+      "notes": "NOT YET IMPORTED. The pack has not been downloaded into this workspace; trees are referenced by config for the open-world milestone. Record final licence/URL once downloaded."
+    }
+  ]
+}

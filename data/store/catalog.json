@@ -1,30 +1,112 @@
 {
   "schema_version": 1,
-  "note": "Optional, non-forced cosmetic/DLC offers only. Core cars, upgrades and races are always earnable in-game.",
+  "currency": "credits",
+  "note": "Velocity is free and non-commercial: no real-money purchases, no ads and no external checkout. Every item here is bought with in-game cash earned by racing. This catalog is the late-game money sink: car and event packs, rare skins and liveries, body kits and time-savers sit at 150K-2.5M credits so long-term players always have something to work toward.",
+  "price_bands": {
+    "cosmetic": [150000, 500000],
+    "body_kit": [180000, 420000],
+    "time_saver": [200000, 600000],
+    "car_pack": [1000000, 2500000],
+    "event_pack": [1000000, 2000000]
+  },
   "items": [
     {
       "id": "livery_chalk_gold",
       "name": "Chalk & Gold Livery",
       "kind": "cosmetic",
-      "price_cash": 0,
-      "price_premium": 150,
-      "description": "Matte chalk body with gold stripes."
+      "price_cash": 175000,
+      "description": "Matte chalk body with hand-laid gold stripes. Rare livery for any owned car."
     },
     {
       "id": "livery_slate_storm",
       "name": "Slate Storm Livery",
       "kind": "cosmetic",
-      "price_cash": 0,
-      "price_premium": 150,
-      "description": "Weathered slate with silver accent line."
+      "price_cash": 195000,
+      "description": "Weathered slate with a single silver accent line."
     },
     {
-      "id": "time_saver_credits_s",
-      "name": "Starter Credit Pack",
+      "id": "livery_midnight_chrome",
+      "name": "Midnight Chrome Livery",
+      "kind": "cosmetic",
+      "price_cash": 320000,
+      "description": "Deep midnight base with a chrome reflection wrap. Late-game showpiece."
+    },
+    {
+      "id": "livery_coral_ember",
+      "name": "Coral Ember Livery",
+      "kind": "cosmetic",
+      "price_cash": 480000,
+      "description": "Coral-to-ember gradient with a matte clear coat. Limited late-game skin."
+    },
+    {
+      "id": "kit_widebody_gt",
+      "name": "GT Widebody Kit",
+      "kind": "body_kit",
+      "price_cash": 240000,
+      "description": "Flared arches, deeper splitter and a taller rear wing for circuit builds."
+    },
+    {
+      "id": "kit_rally_raid",
+      "name": "Rally Raid Kit",
+      "kind": "body_kit",
+      "price_cash": 285000,
+      "description": "Lifted suspension mounts, mud arches, light pod and underbody protection."
+    },
+    {
+      "id": "kit_time_attack",
+      "name": "Time Attack Kit",
+      "kind": "body_kit",
+      "price_cash": 410000,
+      "description": "Full aero package: canards, swan-neck wing and a flat floor with diffuser strakes."
+    },
+    {
+      "id": "ts_map_reveal",
+      "name": "Seahill Map Reveal",
       "kind": "time_saver",
-      "price_cash": 0,
-      "price_premium": 200,
-      "description": "50000 in-game credits. Earnable without purchase."
+      "price_cash": 250000,
+      "description": "Unlocks every mapped road, highway and shortcut on the Velocity OS map. No races are skipped."
+    },
+    {
+      "id": "ts_bounty_boost",
+      "name": "Bounty Boost (72 h)",
+      "kind": "time_saver",
+      "price_cash": 400000,
+      "description": "Doubles Blacklist bounty payouts for three in-game days of racing."
+    },
+    {
+      "id": "ts_garage_transport",
+      "name": "Garage Transport Pass",
+      "kind": "time_saver",
+      "price_cash": 560000,
+      "description": "Delivers any owned car to your current district instead of driving back for it."
+    },
+    {
+      "id": "pack_car_touge",
+      "name": "Touge Legends Car Pack",
+      "kind": "car_pack",
+      "price_cash": 1250000,
+      "description": "Three tuned mountain cars with pre-installed suspension and tyre packages."
+    },
+    {
+      "id": "pack_car_hyperway",
+      "name": "Hyperway Elite Car Pack",
+      "kind": "car_pack",
+      "price_cash": 2400000,
+      "description": "Top-tier hypercars for the Hyperway Hub high-speed events."
+    },
+    {
+      "id": "pack_event_corniche",
+      "name": "Bayfront Corniche Event Pack",
+      "kind": "event_pack",
+      "price_cash": 1800000,
+      "description": "A six-race coastal championship with night sprints along the corniche."
+    },
+    {
+      "id": "pack_event_ironworks",
+      "name": "Ironworks Night Event Pack",
+      "kind": "event_pack",
+      "price_cash": 1450000,
+      "description": "Industrial circuit and bridge sprints after dark, with rain tyre rules."
     }
   ]
 }

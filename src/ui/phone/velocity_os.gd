@@ -1,0 +1,570 @@
+class_name VelocityOS
+extends CanvasLayer
+## Velocity OS — the in-game phone overlay (layer 20).
+##
+## Lockscreen (real system clock) -> app grid -> app pages. Opening the phone pauses the
+## world in offline sessions and does NOT pause during an online session. Every page reads
+## real data: data/races/race_types.json, data/blacklist/blacklist_15.json,
+## data/store/catalog.json, data/credits.json, data/cars/*, SaveSystem, NetworkManager,
+## StoreService (cash-only Shop / Dealer), GraphicsConfig and Settings.
+
+signal phone_opened()
+signal phone_closed()
+
+const GOLD := Color("#D6B26E")
+const BG := Color(0.055, 0.06, 0.07, 0.96)
+const CARD := Color(0.11, 0.115, 0.13, 0.95)
+const TEXT := Color(0.92, 0.92, 0.90)
+const MUTED := Color(0.62, 0.64, 0.66)
+const APPS: Array = [
+	["races", "Races"], ["messages", "Messages"], ["invites", "Invites"], ["blacklist", "Blacklist"],
+	["map", "Map"], ["garage", "Garage"], ["shop", "Shop"], ["dealer", "Dealer"], ["camera", "Camera"],
+	["settings", "Settings"], ["save", "Save"], ["radio", "Radio"], ["menu", "Menu"],
+]
+
+var is_open: bool = false
+var unlocked: bool = false
+var current_app: String = ""
+var _paused_by_phone: bool = false
+var _tween: Tween
+var _panel: PanelContainer
+var _body: VBoxContainer
+var _clock: Label
+var _date: Label
+var _screens: MarginContainer  # holds lockscreen or home/app content
+
+var _vehicle_provider: Callable
+var _camera_rig: VelocityCameraRig
+var _credits_cache: Array = []
+var _toast: Label
+
+
+func _ready() -> void:
+	layer = 20
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build()
+	visible = false
+
+
+func bind(vehicle_provider: Callable, camera_rig: VelocityCameraRig) -> void:
+	_vehicle_provider = vehicle_provider
+	_camera_rig = camera_rig
+
+
+func _build() -> void:
+	var root := Control.new()
+	root.name = "PhoneRoot"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	_panel = PanelContainer.new()
+	_panel.name = "Phone"
+	_panel.custom_minimum_size = Vector2(380, 660)
+	_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_panel.offset_left = -400
+	_panel.offset_right = -20
+	_panel.offset_top = -680
+	_panel.offset_bottom = -20
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = BG
+	sb.set_corner_radius_all(28)
+	sb.set_border_width_all(2)
+	sb.border_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.35)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 16
+	sb.content_margin_bottom = 16
+	_panel.add_theme_stylebox_override("panel", sb)
+	root.add_child(_panel)
+	_screens = MarginContainer.new()
+	_panel.add_child(_screens)
+	_toast = Label.new()
+	_toast.name = "Toast"
+	_toast.visible = false
+	_toast.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast.offset_top = -64
+	_toast.offset_bottom = -28
+	_toast.offset_left = -180
+	_toast.offset_right = 180
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.add_theme_font_size_override("font_size", 13)
+	_toast.add_theme_color_override("font_color", GOLD)
+	root.add_child(_toast)
+
+
+# ------------------------------------------------------------------ open / close
+
+func open_phone() -> void:
+	if is_open:
+		return
+	is_open = true
+	unlocked = false
+	current_app = ""
+	visible = true
+	if not NetworkManager.is_online_session():
+		get_tree().paused = true
+		_paused_by_phone = true
+	_refresh()
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_panel.modulate.a = 0.0
+	_tween = create_tween()
+	_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_panel, "modulate:a", 1.0, 0.22)
+	phone_opened.emit()
+
+
+func close_phone() -> void:
+	if not is_open:
+		return
+	is_open = false
+	visible = false
+	if _paused_by_phone:
+		get_tree().paused = false
+		_paused_by_phone = false
+	phone_closed.emit()
+
+
+func toggle_phone() -> void:
+	if is_open:
+		close_phone()
+	else:
+		open_phone()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_open:
+		return
+	if event.is_action_pressed("phone_toggle") or (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_ESCAPE):
+		if current_app != "" or unlocked:
+			_go_home()
+		else:
+			close_phone()
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	if not visible:
+		return
+	var now := Time.get_datetime_dict_from_system()
+	var hh := "%02d" % int(now.get("hour", 0))
+	var mm := "%02d" % int(now.get("minute", 0))
+	if _clock != null and is_instance_valid(_clock):
+		_clock.text = hh + ":" + mm
+		if _date != null and is_instance_valid(_date):
+			_date.text = "%04d-%02d-%02d" % [int(now.get("year", 0)), int(now.get("month", 0)), int(now.get("day", 0))]
+
+
+# ------------------------------------------------------------------ screens
+
+func _clear_body() -> void:
+	for c: Node in _screens.get_children():
+		_screens.remove_child(c)
+		c.queue_free()
+	_body = VBoxContainer.new()
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", 8)
+	_screens.add_child(_body)
+
+
+func _refresh() -> void:
+	if not is_open:
+		return
+	if not unlocked:
+		_build_lockscreen()
+	elif current_app == "":
+		_build_home()
+	else:
+		_build_app(current_app)
+
+
+func _build_lockscreen() -> void:
+	_clear_body()
+	var top := Control.new()
+	top.custom_minimum_size = Vector2(0, 120)
+	_body.add_child(top)
+	_clock = _label("00:00", 64, TEXT)
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_body.add_child(_clock)
+	_date = _label("", 16, MUTED)
+	_date.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_body.add_child(_date)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body.add_child(spacer)
+	_body.add_child(_label("Velocity OS", 20, GOLD))
+	_body.add_child(_label("Offline · %s" % PlatformCapabilities.device_name(), 13, MUTED))
+	var unlock_btn := _button("Unlock", _on_unlock)
+	_body.add_child(unlock_btn)
+
+
+func _on_unlock() -> void:
+	unlocked = true
+	current_app = ""
+	_refresh()
+
+
+func _go_home() -> void:
+	current_app = ""
+	_refresh()
+
+
+func _build_home() -> void:
+	_clear_body()
+	var head := HBoxContainer.new()
+	head.add_child(_label("Velocity OS", 20, GOLD))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(sp)
+	head.add_child(_label(str(NetworkManager.get_mode_name()), 12, MUTED))
+	_body.add_child(head)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for app: Array in APPS:
+		var b := _button(str(app[1]), _on_app_pressed.bind(str(app[0])))
+		b.custom_minimum_size = Vector2(100, 64)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(b)
+	_body.add_child(grid)
+	var sp2 := Control.new()
+	sp2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body.add_child(sp2)
+	var dock := HBoxContainer.new()
+	dock.add_child(_button("Lock", _on_lock))
+	var sp3 := Control.new()
+	sp3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dock.add_child(sp3)
+	dock.add_child(_button("Close", close_phone))
+	_body.add_child(dock)
+
+
+func _on_lock() -> void:
+	unlocked = false
+	current_app = ""
+	_refresh()
+
+
+func _on_app_pressed(app_id: String) -> void:
+	current_app = app_id
+	if app_id == "camera" and _camera_rig != null:
+		_camera_rig.toggle_mode()
+	_refresh()
+
+
+func _build_app(app_id: String) -> void:
+	_clear_body()
+	var head := HBoxContainer.new()
+	head.add_child(_button("‹ Back", _go_home))
+	var title := _label(_app_title(app_id), 18, GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	head.add_child(title)
+	_body.add_child(head)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	match app_id:
+		"races": _app_races(list)
+		"messages": _app_messages(list)
+		"invites": _app_invites(list)
+		"blacklist": _app_blacklist(list)
+		"map": _app_map(list)
+		"garage": _app_garage(list)
+		"shop": _app_catalog(list, "shop")
+		"dealer": _app_catalog(list, "dealer")
+		"camera": _app_camera(list)
+		"settings": _app_settings(list)
+		"credits": _app_credits(list)
+		"save": _app_save(list)
+		"radio": _app_radio(list)
+		"menu": _app_menu(list)
+		_: list.add_child(_label("Unknown app.", 14, MUTED))
+
+
+func _app_title(app_id: String) -> String:
+	for app: Array in APPS:
+		if str(app[0]) == app_id:
+			return str(app[1])
+	return app_id.capitalize()
+
+
+# ------------------------------------------------------------------ apps
+
+func _app_races(list: VBoxContainer) -> void:
+	var parsed: Variant = _read_json("res://data/races/race_types.json")
+	if typeof(parsed) != TYPE_DICTIONARY:
+		list.add_child(_label("Race data unavailable.", 14, MUTED))
+		return
+	for rt: Dictionary in parsed.get("race_types", []):
+		list.add_child(_card(str(rt.get("name", "Race")), "%s\nRivals: %s" % [str(rt.get("description", "")), str(rt.get("opponents", "?"))]))
+	for a: Dictionary in parsed.get("free_roam_activities", []):
+		list.add_child(_card(str(a.get("name", "Activity")), str(a.get("description", ""))))
+
+
+func _app_messages(list: VBoxContainer) -> void:
+	var lb: Variant = _read_json("res://data/blacklist/blacklist_15.json")
+	var profile: Dictionary = SaveSystem.profile
+	var next_line := "Blacklist ladder complete."
+	if typeof(lb) == TYPE_DICTIONARY:
+		var entries: Array = lb.get("entries", [])
+		entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("rank", 99)) < int(b.get("rank", 99)))
+		for e: Dictionary in entries:
+			if not SaveSystem.is_blacklist_defeated(int(e.get("rank", 0))):
+				next_line = "Next rival: %s \"%s\" (rank %d) — %d wins, %s credit bounty." % [str(e.get("name", "?")), str(e.get("alias", "?")), int(e.get("rank", 0)), int(e.get("wins_required", 0)), _format_credits(int(e.get("bounty_required", 0)))]
+				break
+	list.add_child(_card("Race director", next_line))
+	list.add_child(_card("Bank", "Balance: %s credits" % _format_credits(int(profile.get("cash", 0)))))
+	var stats: Dictionary = profile.get("stats", {})
+	list.add_child(_card("Season recap", "Races won: %d · Distance: %.1f km · Top speed: %.0f km/h" % [int(stats.get("races_won", 0)), float(stats.get("distance_km", 0.0)), float(stats.get("top_speed_kph", 0.0))]))
+
+
+func _app_invites(list: VBoxContainer) -> void:
+	list.add_child(_card("Network", "Mode: %s\nPeers: %d\nLAN address: %s" % [NetworkManager.get_mode_name(), NetworkManager.get_peer_ids().size(), NetworkManager.get_lan_address()]))
+	if PlatformCapabilities.can(&"lan"):
+		var host := _button("Host LAN session", func() -> void:
+			var err := NetworkManager.host_lan()
+			_refresh())
+		list.add_child(host)
+	else:
+		list.add_child(_label("LAN play is not available on this platform.", 13, MUTED))
+	if NetworkManager.get_mode_name() != "Offline":
+		list.add_child(_button("Leave session", func() -> void:
+			NetworkManager.leave()
+			_refresh()))
+	var online_note := "Online play is not configured in this build." if not NetworkManager.ONLINE_ENDPOINT_CONFIGURED else "Online endpoint configured."
+	list.add_child(_label(online_note, 12, MUTED))
+
+
+func _app_blacklist(list: VBoxContainer) -> void:
+	var lb: Variant = _read_json("res://data/blacklist/blacklist_15.json")
+	if typeof(lb) != TYPE_DICTIONARY:
+		list.add_child(_label("Blacklist data unavailable.", 14, MUTED))
+		return
+	var entries: Array = lb.get("entries", [])
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("rank", 99)) < int(b.get("rank", 99)))
+	for e: Dictionary in entries:
+		var rank := int(e.get("rank", 0))
+		var defeated: bool = SaveSystem.is_blacklist_defeated(rank)
+		list.add_child(_card("#%d %s \"%s\"" % [rank, str(e.get("name", "?")), str(e.get("alias", "?"))], "%s · Win: %s" % [str(e.get("bio", "")), "DEFEATED" if defeated else "%d wins / %s credits" % [int(e.get("wins_required", 0)), _format_credits(int(e.get("bounty_required", 0)))]]))
+
+
+func _app_map(list: VBoxContainer) -> void:
+	var pos := Vector3.ZERO
+	var speed := 0.0
+	if _vehicle_provider.is_valid():
+		var v: Variant = _vehicle_provider.call()
+		if v != null and is_instance_valid(v):
+			var veh := v as BaseVehicle
+			pos = veh.global_position
+			speed = veh.get_speed_kph()
+	list.add_child(_card("Test Track — Airfield Runway", "Runway 40 m wide, 1.6 km long, walled on both sides."))
+	list.add_child(_card("You", "X %.1f m · Z %.1f m · %.0f km/h" % [pos.x, pos.z, speed]))
+
+
+func _app_garage(list: VBoxContainer) -> void:
+	var active := SaveSystem.get_active_car()
+	for car: Dictionary in _load_cars():
+		if not bool(car.get("model", {}).get("available", false)):
+			continue
+		var cid := str(car.get("id", ""))
+		var owned: bool = SaveSystem.owns_car(cid)
+		var status := ("ACTIVE" if cid == active else ("Owned" if owned else "Locked · %s credits" % _format_credits(int(car.get("price", 0)))))
+		list.add_child(_card("%s — %s" % [str(car.get("name", cid)), str(car.get("car_class", ""))], "%s · %s · %s" % [str(car.get("drivetrain", "")), status, str(car.get("model", {}).get("glb_path", ""))]))
+		if owned and cid != active:
+			list.add_child(_button("Set active: " + str(car.get("name", cid)), func() -> void:
+				SaveSystem.set_active_car(cid)
+				_refresh()))
+
+
+func _app_catalog(list: VBoxContainer, app: String) -> void:
+	# Cash-only shop: every price is in earned credits. No real-money fields exist.
+	var items: Array = StoreService.get_catalog_for(app)
+	if items.is_empty():
+		list.add_child(_label("Nothing in stock yet.", 14, MUTED))
+	list.add_child(_label("Balance: %s credits (earned in-game)" % _format_credits(int(SaveSystem.get_cash())), 12, MUTED))
+	if app == "dealer":
+		list.add_child(_label("Car and event packs. Bought with credits only — Velocity has no real-money purchases.", 11, MUTED))
+	for item: Dictionary in items:
+		var iid := str(item.get("id", ""))
+		var owned: bool = StoreService.owns(iid)
+		var price := int(item.get("price_cash", 0))
+		var status := "Owned" if owned else ("%s credits" % _format_credits(price))
+		var kind_label := str(item.get("kind", "")).replace("_", " ").capitalize()
+		list.add_child(_card("%s — %s" % [str(item.get("name", iid)), kind_label], "%s\n%s" % [str(item.get("description", "")), status]))
+		if not owned:
+			list.add_child(_button("Buy for %s credits" % _format_credits(price), func() -> void:
+				var ok: bool = StoreService.purchase(iid)
+				_refresh()
+				if not ok:
+					_notify("%s: not enough credits yet." % str(item.get("name", iid)))))
+
+
+func _app_camera(list: VBoxContainer) -> void:
+	var mode_name := _camera_rig.get_mode_name() if _camera_rig != null else "n/a"
+	list.add_child(_card("Camera", "Current view: %s" % mode_name))
+	list.add_child(_button("Switch view", func() -> void:
+		if _camera_rig != null:
+			_camera_rig.toggle_mode()
+		_refresh()))
+
+
+func _app_settings(list: VBoxContainer) -> void:
+	var fps_mode: int = Settings.get_fps_monitor_mode()
+	list.add_child(_card("FPS Monitor", "Mode: %s (tap to cycle Off / Simple / Advanced / Detailed)" % Settings.fps_monitor_label(fps_mode)))
+	list.add_child(_button("Cycle FPS monitor", func() -> void:
+		Settings.set_fps_monitor_mode((fps_mode + 1) % 4)
+		_refresh()))
+	list.add_child(_card("Graphics", "Preset: %s" % GraphicsConfig.get_tier_label()))
+	list.add_child(_button("Cycle graphics preset", func() -> void:
+		var order: Array = GraphicsConfig.TIER_ORDER
+		var idx := maxi(0, order.find(GraphicsConfig.get_tier()))
+		GraphicsConfig.set_tier(order[(idx + 1) % order.size()])
+		_refresh()))
+	list.add_child(_button("Credits", func() -> void:
+		current_app = "credits"
+		_refresh()))
+
+
+func _app_credits(list: VBoxContainer) -> void:
+	if _credits_cache.is_empty():
+		var parsed: Variant = _read_json("res://data/credits.json")
+		if typeof(parsed) == TYPE_DICTIONARY:
+			_credits_cache = parsed.get("entries", [])
+	for e: Dictionary in _credits_cache:
+		var text := "%s\nAuthor: %s\nLicense: %s\nSource: %s" % [str(e.get("title", "")), str(e.get("author", "")), str(e.get("license", "")), str(e.get("source_url", ""))]
+		if bool(e.get("modified", false)):
+			text += "\nModified for Velocity (see data/credits.json)."
+		list.add_child(_card(str(e.get("category", "asset")).to_upper(), text))
+		var url := str(e.get("source_url", ""))
+		if url.begins_with("http"):
+			list.add_child(_button("Open " + url, func() -> void:
+				if DisplayServer.get_name() != "headless":
+					OS.shell_open(url)))
+
+
+func _app_save(list: VBoxContainer) -> void:
+	var profile: Dictionary = SaveSystem.profile
+	var stats: Dictionary = profile.get("stats", {})
+	list.add_child(_card("Profile", "Cash: %s credits\nActive car: %s\nOwned cars: %d" % [_format_credits(int(profile.get("cash", 0))), SaveSystem.get_active_car(), (profile.get("owned_cars", []) as Array).size()]))
+	list.add_child(_card("Statistics", "Distance: %.2f km\nRaces won: %d\nTop speed: %.0f km/h\nNitro: %.1f s" % [float(stats.get("distance_km", 0.0)), int(stats.get("races_won", 0)), float(stats.get("top_speed_kph", 0.0)), float(stats.get("nitro_seconds", 0.0))]))
+	list.add_child(_button("Save profile", func() -> void:
+		SaveSystem.save_profile()
+		_refresh()))
+
+
+func _app_radio(list: VBoxContainer) -> void:
+	list.add_child(_card("Radio", "No radio stations are installed in this build."))
+	list.add_child(_card("Audio levels", "Music: %d%%\nEngine: %d%%\nSFX: %d%%" % [_audio_percent(&"audio/music", 0.7), _audio_percent(&"audio/engine", 0.8), _audio_percent(&"audio/sfx", 0.8)]))
+
+
+func _app_menu(list: VBoxContainer) -> void:
+	list.add_child(_button("Resume driving", close_phone))
+	list.add_child(_button("Credits", func() -> void:
+		current_app = "credits"
+		_refresh()))
+	list.add_child(_button("Quit to desktop", func() -> void: get_tree().quit()))
+
+
+# ------------------------------------------------------------------ widgets
+
+func _label(text: String, size_px: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+func _button(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 40)
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_stylebox_override("normal", _box(CARD, GOLD, 0.25))
+	b.add_theme_stylebox_override("hover", _box(CARD.lightened(0.08), GOLD, 0.7))
+	b.add_theme_stylebox_override("pressed", _box(CARD.darkened(0.1), GOLD, 0.9))
+	b.add_theme_stylebox_override("focus", _box(CARD, GOLD, 0.9))
+	b.add_theme_color_override("font_color", TEXT)
+	b.add_theme_color_override("font_hover_color", GOLD)
+	b.add_theme_font_size_override("font_size", 14)
+	b.pressed.connect(cb)
+	return b
+
+
+func _card(title: String, body: String) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _box(CARD, Color(0, 0, 0, 0), 0.0, 10))
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	v.add_child(_label(title, 14, GOLD))
+	v.add_child(_label(body, 12, TEXT))
+	return p
+
+
+func _box(color: Color, border: Color, border_alpha: float, pad: int = 8) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = pad + 4
+	sb.content_margin_right = pad + 4
+	sb.content_margin_top = pad
+	sb.content_margin_bottom = pad
+	if border_alpha > 0.0:
+		sb.set_border_width_all(1)
+		sb.border_color = Color(border.r, border.g, border.b, border_alpha)
+	return sb
+
+
+## 1234567 -> "1,234,567". In-game credits, never a real currency.
+func _format_credits(amount: int) -> String:
+	var digits := str(maxi(0, amount))
+	var out := ""
+	for i: int in digits.length():
+		if i > 0 and (digits.length() - i) % 3 == 0:
+			out += ","
+		out += digits[i]
+	return out
+
+
+func _notify(text: String) -> void:
+	if _toast == null or not is_instance_valid(_toast):
+		return
+	_toast.text = text
+	_toast.visible = true
+
+
+## Settings.get_value() takes only the key; this keeps a fallback for unset options.
+func _audio_percent(key: StringName, fallback: float) -> int:
+	var value: Variant = Settings.get_value(key)
+	var level := fallback if value == null else float(value)
+	return int(round(clampf(level, 0.0, 1.0) * 100.0))
+
+
+func _read_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+func _load_cars() -> Array:
+	var out: Array = []
+	var dir := DirAccess.open("res://data/cars")
+	if dir == null:
+		return out
+	for file_name: String in dir.get_files():
+		if file_name.ends_with(".json"):
+			var d: Variant = _read_json("res://data/cars/" + file_name)
+			if typeof(d) == TYPE_DICTIONARY:
+				out.append(d)
+	return out

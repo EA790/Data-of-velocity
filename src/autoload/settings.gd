@@ -56,11 +56,15 @@ func _write_key(key: StringName, value: Variant) -> void:
 	_cfg.set_value(def[0], String(key).get_slice("/", 1), value)
 
 
-func get_value(key: StringName) -> Variant:
+## Returns the stored value for `key`. The optional `fallback` is returned when the key has
+## never been written and is not one of the documented defaults (null when omitted).
+func get_value(key: StringName, fallback: Variant = null) -> Variant:
 	if _cache.has(key):
 		return _cache[key]
 	var def: Variant = DEFAULTS.get(key, null)
-	return def[1] if def != null else null
+	if def != null:
+		return def[1]
+	return fallback
 
 
 func set_value(key: StringName, value: Variant) -> void:
