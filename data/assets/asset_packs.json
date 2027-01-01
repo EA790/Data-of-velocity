@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "note": "Third-party asset packs wired into Velocity. Files are never invented: a pack counts as imported only when one of its expected files/dirs exists under res://assets/. Until then the runtime hook falls back (procedural sky, silent UI, text glyphs, flat muted theme, 2D phone overlay, built-in GPUParticles3D smoke) and the URL is listed in docs/asset-integration.md so it can be dropped in manually. Add credits to data/credits.json when a pack is actually imported.",
+  "packs": [
+    {
+      "id": "godot_skies",
+      "name": "Godot Skies",
+      "author": "binbun3d",
+      "url": "https://binbun3d.itch.io/godot-skies",
+      "category": "sky",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/world/sky_controller.gd (SkyController.apply_mood)",
+      "files": {
+        "preset_coastal_morning": "res://assets/sky/godot_skies/coastal_morning.tres",
+        "preset_industrial_overcast": "res://assets/sky/godot_skies/industrial_overcast.tres",
+        "preset_mountain_golden_hour": "res://assets/sky/godot_skies/mountain_golden_hour.tres",
+        "preset_desert_noon": "res://assets/sky/godot_skies/desert_noon.tres",
+        "preset_old_town_dusk": "res://assets/sky/godot_skies/old_town_dusk.tres",
+        "preset_corniche_sunset": "res://assets/sky/godot_skies/corniche_sunset.tres",
+        "sky": "res://assets/sky/godot_skies/default_sky.tres"
+      },
+      "dirs": ["res://assets/sky/godot_skies"],
+      "extensions": [".tres", ".res", ".tscn", ".scn"]
+    },
+    {
+      "id": "ultimate_ui_sfx",
+      "name": "Ultimate UI SFX Pack",
+      "author": "JD Sherbert",
+      "url": "https://jdsherbert.itch.io/ultimate-ui-sfx-pack",
+      "category": "ui_sfx",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/audio/ui_sounds.gd (UISounds.play)",
+      "files": {
+        "tap": "res://assets/audio/ui/ultimate_ui_sfx/tap.ogg",
+        "navigate": "res://assets/audio/ui/ultimate_ui_sfx/navigate.ogg",
+        "tab": "res://assets/audio/ui/ultimate_ui_sfx/tab.ogg",
+        "back": "res://assets/audio/ui/ultimate_ui_sfx/back.ogg",
+        "confirm": "res://assets/audio/ui/ultimate_ui_sfx/confirm.ogg",
+        "cancel": "res://assets/audio/ui/ultimate_ui_sfx/cancel.ogg",
+        "error": "res://assets/audio/ui/ultimate_ui_sfx/error.ogg",
+        "purchase": "res://assets/audio/ui/ultimate_ui_sfx/purchase.ogg",
+        "pause": "res://assets/audio/ui/ultimate_ui_sfx/pause.ogg",
+        "unpause": "res://assets/audio/ui/ultimate_ui_sfx/unpause.ogg"
+      },
+      "dirs": ["res://assets/audio/ui/ultimate_ui_sfx"],
+      "extensions": [".ogg", ".wav", ".mp3"]
+    },
+    {
+      "id": "universal_ui_soundpack",
+      "name": "Universal UI Soundpack",
+      "author": "Cyrex Studios",
+      "url": "https://cyrex-studios.itch.io/universal-ui-soundpack",
+      "category": "ui_sfx",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/audio/ui_sounds.gd (UISounds.play)",
+      "files": {
+        "tap": "res://assets/audio/ui/universal_ui_soundpack/tap.ogg",
+        "navigate": "res://assets/audio/ui/universal_ui_soundpack/navigate.ogg",
+        "tab": "res://assets/audio/ui/universal_ui_soundpack/tab.ogg",
+        "back": "res://assets/audio/ui/universal_ui_soundpack/back.ogg",
+        "confirm": "res://assets/audio/ui/universal_ui_soundpack/confirm.ogg",
+        "error": "res://assets/audio/ui/universal_ui_soundpack/error.ogg",
+        "pause": "res://assets/audio/ui/universal_ui_soundpack/pause.ogg",
+        "unpause": "res://assets/audio/ui/universal_ui_soundpack/unpause.ogg"
+      },
+      "dirs": ["res://assets/audio/ui/universal_ui_soundpack"],
+      "extensions": [".ogg", ".wav", ".mp3"]
+    },
+    {
+      "id": "controller_keyboard_icons",
+      "name": "Controller & Keyboard Icons",
+      "author": "Vryell",
+      "url": "https://vryell.itch.io/controller-keyboard-icons",
+      "category": "input_glyphs",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/ui/ui_assets.gd (UIAssets.glyph) -> VelocityHUD prompts",
+      "files": {
+        "keyboard_enter": "res://assets/ui/glyphs/controller_keyboard_icons/keyboard_enter.png",
+        "keyboard_escape": "res://assets/ui/glyphs/controller_keyboard_icons/keyboard_escape.png",
+        "keyboard_r": "res://assets/ui/glyphs/controller_keyboard_icons/keyboard_r.png"
+      },
+      "dirs": ["res://assets/ui/glyphs/controller_keyboard_icons"],
+      "extensions": [".png", ".svg", ".webp"]
+    },
+    {
+      "id": "ps4_buttons",
+      "name": "PS4 Buttons",
+      "author": "Arks",
+      "url": "https://arks.itch.io/ps4-buttons",
+      "category": "input_glyphs",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/ui/ui_assets.gd (UIAssets.glyph) -> VelocityHUD prompts",
+      "files": {
+        "ps4_cross": "res://assets/ui/glyphs/ps4_buttons/ps4_cross.png",
+        "ps4_circle": "res://assets/ui/glyphs/ps4_buttons/ps4_circle.png"
+      },
+      "dirs": ["res://assets/ui/glyphs/ps4_buttons"],
+      "extensions": [".png", ".svg", ".webp"]
+    },
+    {
+      "id": "xbox_buttons",
+      "name": "Xbox Buttons",
+      "author": "Arks",
+      "url": "https://arks.itch.io/xbox-buttons",
+      "category": "input_glyphs",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/ui/ui_assets.gd (UIAssets.glyph) -> VelocityHUD prompts",
+      "files": {
+        "xbox_a": "res://assets/ui/glyphs/xbox_buttons/xbox_a.png",
+        "xbox_b": "res://assets/ui/glyphs/xbox_buttons/xbox_b.png"
+      },
+      "dirs": ["res://assets/ui/glyphs/xbox_buttons"],
+      "extensions": [".png", ".svg", ".webp"]
+    },
+    {
+      "id": "minimal_game_icons",
+      "name": "Minimal Game Icons Pack",
+      "author": "SunGraphica",
+      "url": "https://sungraphica.itch.io/minimal-game-icons-pack",
+      "category": "icons",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/ui/ui_assets.gd (UIAssets.icon) -> Velocity OS apps and HUD",
+      "files": {},
+      "dirs": ["res://assets/ui/icons/minimal_game_icons"],
+      "extensions": [".png", ".svg", ".webp"]
+    },
+    {
+      "id": "free_icons",
+      "name": "Free Icons",
+      "author": "Nieobie",
+      "url": "https://nieobie.itch.io/free-icons",
+      "category": "icons",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/ui/ui_assets.gd (UIAssets.icon) -> Velocity OS apps and HUD",
+      "files": {},
+      "dirs": ["res://assets/ui/icons/free_icons"],
+      "extensions": [".png", ".svg", ".webp"]
+    },
+    {
+      "id": "modern_glass_ui",
+      "name": "Modern Glass UI Pack",
+      "author": "Zero Pixel Dev",
+      "url": "https://zero-pixeldev.itch.io/zeropixel-modern-glass-ui-pack-game-ui-assets",
+      "category": "ui_theme",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/ui/velocity_theme.gd (VelocityTheme.panel) -> HUD and Velocity OS panels",
+      "files": {
+        "panel": "res://assets/ui/theme/modern_glass_ui/panel.png",
+        "button": "res://assets/ui/theme/modern_glass_ui/button.png"
+      },
+      "dirs": ["res://assets/ui/theme/modern_glass_ui"],
+      "extensions": [".png", ".webp"]
+    },
+    {
+      "id": "holoui",
+      "name": "HoloUI",
+      "author": "Wenrexa",
+      "url": "https://wenrexa.itch.io/holoui",
+      "category": "ui_theme",
+      "usage": "sliders and panels only",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/ui/velocity_theme.gd (VelocityTheme.slider) -> Settings sliders",
+      "files": {
+        "slider": "res://assets/ui/theme/holoui/slider.png",
+        "slider_grabber": "res://assets/ui/theme/holoui/slider_grabber.png"
+      },
+      "dirs": ["res://assets/ui/theme/holoui"],
+      "extensions": [".png", ".webp"]
+    },
+    {
+      "id": "smart_phone",
+      "name": "Smart Phone",
+      "author": "ZentEaseeker",
+      "url": "https://zenteaseeker.itch.io/smart-phone",
+      "category": "phone_model",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/ui/phone/phone_presenter.gd (SubViewport texture on the screen mesh); 2D overlay fallback until imported",
+      "files": {
+        "model": "res://assets/models/phone/smart_phone.glb",
+        "model_alt": "res://assets/models/phone/smart_phone.tscn"
+      },
+      "dirs": ["res://assets/models/phone/smart_phone"],
+      "extensions": [".glb", ".gltf", ".tscn"]
+    },
+    {
+      "id": "lowpoly_phone",
+      "name": "Lowpoly Phone (backup)",
+      "author": "Tekilor",
+      "url": "https://tekilor.itch.io/lowpoly-phone",
+      "category": "phone_model",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/ui/phone/phone_presenter.gd (SubViewport texture on the screen mesh); 2D overlay fallback until imported",
+      "files": {
+        "model": "res://assets/models/phone/lowpoly_phone.glb",
+        "model_alt": "res://assets/models/phone/lowpoly_phone.tscn"
+      },
+      "dirs": ["res://assets/models/phone/lowpoly_phone"],
+      "extensions": [".glb", ".gltf", ".tscn"]
+    },
+    {
+      "id": "brackeys_vfx",
+      "name": "Brackeys VFX Bundle",
+      "author": "Brackeys",
+      "url": "https://brackeysgames.itch.io/brackeys-vfx-bundle",
+      "category": "vfx_smoke",
+      "license": "See pack page (itch.io) — record the final licence in data/credits.json after download",
+      "used_by": "src/world/vehicle_smoke.gd (VehicleSmoke); built-in GPUParticles3D smoke until imported",
+      "files": {
+        "smoke": "res://assets/vfx/brackeys/engine_smoke.tscn",
+        "smoke_alt": "res://assets/vfx/brackeys/engine_smoke.scn"
+      },
+      "dirs": ["res://assets/vfx/brackeys"],
+      "extensions": [".tscn", ".scn", ".tres"]
+    }
+  ]
+}
