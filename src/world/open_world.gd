@@ -20,6 +20,9 @@ var vehicle: BaseVehicle
 var camera_rig: VelocityCameraRig
 var hud: VelocityHUD
 var phone: VelocityOS
+var sky: SkyController
+var smoke_vfx: VehicleSmoke
+var presenter: PhonePresenter
 var spawn_district_id := "coastal_bay"
 var spawn_transform := Transform3D(Basis.IDENTITY, Vector3(0.0, SPAWN_HEIGHT, 0.0))
 
@@ -36,6 +39,9 @@ var _smoke_car_pos := Vector3.ZERO
 var _smoke_paused_offline := false
 var _smoke_ride_ok: Dictionary = {}
 var _smoke_world_ok: Dictionary = {}
+var _smoke_phase := 0.0
+var _smoke_reset: Dictionary = {}
+var _smoke_fov_before := 0.0
 
 
 func _ready() -> void:
@@ -55,6 +61,14 @@ func _ready() -> void:
 	streamer.setup(world_map)
 	streamer.set_mood_targets(_environment, _sky_material, _sun)
 
+	# SkyController owns sky preset selection (Godot Skies pack when imported, procedural
+	# fallback otherwise), fog/shadow toggles and the sun. WorldStreamer delegates to it.
+	sky = SkyController.new()
+	sky.name = "SkyController"
+	add_child(sky)
+	sky.setup(_environment, _sky_material, _sun)
+	streamer.mood_handler = sky.apply_mood
+
 	spawn_district_id = _requested_district_id()
 	if world_map.get_district(spawn_district_id).is_empty():
 		spawn_district_id = str(world_map.get_district_ids()[0]) if not world_map.get_district_ids().is_empty() else ""
@@ -71,18 +85,36 @@ func _ready() -> void:
 	hud.name = "VelocityHUD"
 	add_child(hud)
 	hud.bind(vehicle, camera_rig)
+	hud.set_world_map(world_map)
+	hud.minimap_pressed.connect(_on_minimap_pressed)
+	hud.reset_requested.connect(reset_to_road)
+
+	smoke_vfx = VehicleSmoke.new()
+	smoke_vfx.name = "VehicleSmoke"
+	vehicle.add_child(smoke_vfx)
+	smoke_vfx.stop()
 
 	phone = VelocityOS.new()
 	phone.name = "VelocityOS"
 	add_child(phone)
 	phone.bind(_active_vehicle, camera_rig)
 	phone.set_world_map(world_map)
+	phone.phone_opened.connect(_on_phone_opened)
 	phone.phone_closed.connect(_on_phone_closed)
+	phone.fast_travel_requested.connect(fast_travel_to)
+
+	# 3D phone prop when a phone model is imported, otherwise the 2D framed overlay.
+	presenter = PhonePresenter.new()
+	presenter.name = "PhonePresenter"
+	add_child(presenter)
+	var presenter_mode := presenter.setup(phone, camera_rig.camera)
+	print("PRESENTER mode=%s model=%s" % [presenter_mode, presenter.model_path])
 
 	streamer.follow(vehicle)
 	streamer.settle(vehicle.global_position)
 
 	GraphicsConfig.apply()
+	Settings.apply_runtime()
 	if _smoke:
 		_smoke_timer = Timer.new()
 		_smoke_timer.name = "SmokeTimer"
@@ -117,12 +149,108 @@ func _requested_district_id() -> String:
 	return "coastal_bay"
 
 
+func _on_phone_opened() -> void:
+	if presenter != null:
+		presenter.show_phone()
+
+
 func _on_phone_closed() -> void:
 	Input.action_release("accelerate")
 	Input.action_release("brake_reverse")
 	Input.action_release("steer_left")
 	Input.action_release("steer_right")
 	Input.action_release("nitro")
+	if presenter != null:
+		presenter.hide_phone()
+
+
+## Minimap click/tap: open Velocity OS directly on the World Map screen.
+func _on_minimap_pressed() -> void:
+	if phone != null:
+		phone.open_to_app("map")
+
+
+## True while the car is flooded / broken down (HUD shows RESET TO ROAD).
+func is_broken_down() -> bool:
+	return vehicle != null and is_instance_valid(vehicle) and vehicle.broken_down
+
+
+func _enter_broken_down() -> void:
+	if vehicle == null or not is_instance_valid(vehicle) or vehicle.broken_down:
+		return
+	vehicle.enter_broken_down(streamer.get_water_y())
+	if smoke_vfx != null:
+		smoke_vfx.start()
+	if hud != null:
+		hud.show_reset_prompt(true)
+	UISounds.play("error")
+
+
+## "RESET TO ROAD": teleports the car slightly above the closest valid road slab, aligned
+## with the road direction, zeroes all motion, clears broken_down, stops the smoke and
+## re-centres chunk streaming on the new position.
+func reset_to_road() -> Dictionary:
+	if vehicle == null or not is_instance_valid(vehicle) or world_map == null:
+		return {}
+	var fwd := -vehicle.global_transform.basis.z
+	var road: Dictionary = world_map.nearest_road_point(vehicle.global_position, fwd)
+	if not bool(road.get("ok", false)):
+		road = world_map.nearest_road_point(spawn_transform.origin, Vector3.FORWARD)
+	var dir: Vector3 = road.get("direction", Vector3.FORWARD)
+	var road_pos: Vector3 = road.get("position", spawn_transform.origin)
+	var place := Transform3D(Basis.looking_at(dir, Vector3.UP), road_pos + Vector3(0.0, 0.35, 0.0))
+	vehicle.reset_to(place)
+	vehicle.clear_broken_down()
+	if smoke_vfx != null:
+		smoke_vfx.stop()
+	if hud != null:
+		hud.show_reset_prompt(false)
+	streamer.follow(vehicle)
+	streamer.settle(vehicle.global_position)
+	for a: StringName in [&"accelerate", &"brake_reverse", &"steer_left", &"steer_right", &"nitro", &"handbrake"]:
+		Input.action_release(a)
+	return {"road": road, "position": vehicle.global_position, "forward": -vehicle.global_transform.basis.z}
+
+
+## Fast Travel from Velocity OS -> Map: places the car on the road at the district and
+## re-centres streaming (no cost: Velocity's economy is cash-only credits earned in play).
+func fast_travel_to(district_id: String) -> void:
+	if vehicle == null or not is_instance_valid(vehicle) or world_map == null:
+		return
+	if world_map.get_district(district_id).is_empty():
+		return
+	var target_pos := world_map.get_spawn_position(district_id)
+	var road: Dictionary = world_map.nearest_road_point(target_pos, Vector3.FORWARD)
+	var pos: Vector3 = road.get("position", target_pos) if bool(road.get("ok", false)) else target_pos
+	var dir: Vector3 = road.get("direction", Vector3.FORWARD) if bool(road.get("ok", false)) else Vector3.FORWARD
+	vehicle.reset_to(Transform3D(Basis.looking_at(dir, Vector3.UP), pos + Vector3(0.0, 0.35, 0.0)))
+	vehicle.clear_broken_down()
+	if smoke_vfx != null:
+		smoke_vfx.stop()
+	if hud != null:
+		hud.show_reset_prompt(false)
+	streamer.follow(vehicle)
+	streamer.settle(vehicle.global_position)
+
+
+func _physics_process(_delta: float) -> void:
+	if vehicle == null or not is_instance_valid(vehicle) or streamer == null or camera_rig == null:
+		return
+	if Input.is_action_just_pressed("reset_vehicle"):
+		reset_to_road()
+	# Water: the ocean plane at y = streamer.WATER_Y has no collider, so a car that leaves
+	# a road slab / connector falls freely. Once its centre drops below the surface it is
+	# flooded -> broken_down (throttle cut, buoyancy settles it, hood smoke + reset prompt).
+	if not vehicle.broken_down and vehicle.global_position.y < streamer.get_water_y() - 0.1:
+		_enter_broken_down()
+	# Keep the HUD minimap's route + player arrow current.
+	if hud != null and phone != null:
+		var target := phone.get_gps_target_id()
+		var route: Dictionary = phone.get_gps_route()
+		var here := world_map.nearest_district(vehicle.global_position)
+		if target == "" or target == here:
+			route = {}
+		hud.set_gps_route(route, target if not route.is_empty() else "", here, vehicle.global_position, -vehicle.global_transform.basis.z)
 
 
 func _spawn_vehicle(car_id: String) -> void:
@@ -137,12 +265,8 @@ func _spawn_vehicle(car_id: String) -> void:
 	vehicle.car_data_path = path
 	add_child(vehicle)
 	vehicle.spawn_at(spawn_transform)
-	if not vehicle.reset_performed.is_connected(_on_vehicle_reset):
-		vehicle.reset_performed.connect(_on_vehicle_reset)
-
-
-func _on_vehicle_reset() -> void:
-	vehicle.reset_to(spawn_transform)
+	# Resets are driven from _physics_process -> reset_to_road() (R / Select / RESET TO ROAD
+	# button) so the car always returns to the nearest road instead of the start line.
 
 
 func _build_environment() -> void:
@@ -328,22 +452,169 @@ func _smoke_tick(delta: float) -> void:
 				var ride_ok: bool = bool(_smoke_ride_ok.get("rest", false)) and bool(_smoke_ride_ok.get("driving", false)) and bool(_smoke_ride_ok.get("stopped", false))
 				var keys := _smoke_world_ok.keys()
 				keys.sort()
-				var all_ok := ride_ok
 				var parts := PackedStringArray()
 				for k: Variant in keys:
-					all_ok = all_ok and bool(_smoke_world_ok[k])
 					parts.append("%s=%s" % [str(k), str(_smoke_world_ok[k])])
 				print("WORLD_SMOKE ui=%s gps_prompt=%s gps_routes=%s streaming=%s districts=%s map_app=%s world_map=%s" % [
 					str(_smoke_world_ok.get("ui", false)), str(_smoke_world_ok.get("gps_prompt", false)), str(_smoke_world_ok.get("gps_routes", false)),
 					str(_smoke_world_ok.get("streaming", false)), str(_smoke_world_ok.get("districts", false)), str(_smoke_world_ok.get("map_app", false)),
 					str(_smoke_world_ok.get("world_map", false))])
+				_smoke_phase = _smoke_time
 				_smoke_step = 13
-				if all_ok:
-					print("SMOKE_OK")
-					get_tree().quit(0)
-				else:
-					print("SMOKE_FAILED %s" % " ".join(parts))
-					get_tree().quit(1)
+		13:
+			if _smoke_time >= _smoke_phase + 0.2:
+				# Teleport into open water far outside every district footprint (no chunks,
+				# no road slabs, no invisible walls): the car falls in and breaks down.
+				vehicle.reset_to(Transform3D(Basis.IDENTITY, Vector3(2600.0, 0.5, 2600.0)))
+				if smoke_vfx != null:
+					smoke_vfx.stop()
+				_smoke_phase = _smoke_time
+				_smoke_step = 14
+		14:
+			if vehicle.broken_down and _smoke_time >= _smoke_phase + 4.0:
+				var water_y: float = streamer.get_water_y()
+				var water_spd := vehicle.linear_velocity.length()
+				var settled := water_spd < 1.5 and vehicle.global_position.y < water_y + 0.4 and vehicle.global_position.y > water_y - 1.2
+				var water_ok := vehicle.broken_down and settled and smoke_vfx != null and smoke_vfx.is_active() and smoke_vfx.is_emitting() and hud.is_reset_prompt_visible() and absf(vehicle.engine_force) < 0.001 and vehicle.throttle == 0.0 and vehicle.brake == 0.0
+				_smoke_world_ok["water_breakdown"] = water_ok
+				print("WATER broken_down=%s y=%.2f water_y=%.2f vel=%.2f settle_ok=%s smoke=%s source=%s reset_button=%s smoke_owner=%s" % [
+					str(vehicle.broken_down), vehicle.global_position.y, water_y, water_spd, str(settled), str(smoke_vfx.is_active() and smoke_vfx.is_emitting()),
+					smoke_vfx.get_source(), str(hud.is_reset_prompt_visible()), str(smoke_vfx.get_parent() == vehicle)])
+				_smoke_phase = _smoke_time
+				_smoke_step = 15
+		15:
+			if _smoke_time >= _smoke_phase + 0.2:
+				_smoke_reset = reset_to_road()
+				_smoke_phase = _smoke_time
+				_smoke_step = 16
+		16:
+			if _smoke_time >= _smoke_phase + 1.6:
+				var road: Dictionary = _smoke_reset.get("road", {})
+				var road_dir: Vector3 = road.get("direction", Vector3.FORWARD)
+				var fwd := -vehicle.global_transform.basis.z
+				var aligned := fwd.dot(road_dir)
+				var near: Dictionary = world_map.nearest_road_point(vehicle.global_position)
+				var road_dist := float(near.get("distance_m", 999.0))
+				var reset_ok := (not vehicle.broken_down) and (not smoke_vfx.is_active()) and (not hud.is_reset_prompt_visible()) and aligned >= 0.95 and road_dist < 1.0 and vehicle.wheels_in_contact() > 0 and absf(vehicle.global_position.y) < 0.35 and vehicle.linear_velocity.length() < 1.0
+				_smoke_world_ok["water_reset"] = reset_ok
+				print("WATER_RESET broken_down=%s smoke=%s y=%.2f wheels=%d aligned=%.3f road_dist=%.2f road_kind=%s chunks=%d district=%s vel=%.2f reset_button=%s" % [
+					str(vehicle.broken_down), str(smoke_vfx.is_active()), vehicle.global_position.y, vehicle.wheels_in_contact(), aligned, road_dist,
+					str(road.get("kind", "?")), streamer.get_loaded_count(), world_map.nearest_district(vehicle.global_position),
+					vehicle.linear_velocity.length(), str(hud.is_reset_prompt_visible())])
+				_smoke_phase = _smoke_time
+				_smoke_step = 17
+		17:
+			if _smoke_time >= _smoke_phase + 0.3:
+				# Click/tap the HUD minimap -> Velocity OS must open straight on the Map app.
+				hud.get_minimap().simulate_press()
+				_smoke_phase = _smoke_time
+				_smoke_step = 18
+		18:
+			if _smoke_time >= _smoke_phase + 0.4:
+				var minimap_ok := phone.is_open and phone.unlocked and phone.current_app == "map" and hud.get_minimap().get_click_count() == 1
+				_smoke_world_ok["minimap_click"] = minimap_ok
+				print("MINIMAP_CLICK clicks=%d open=%s app=%s unlocked=%s paused=%s route_active=%s" % [
+					hud.get_minimap().get_click_count(), str(phone.is_open), phone.current_app, str(phone.unlocked), str(get_tree().paused), str(hud.get_minimap().is_route_active())])
+				phone.close_phone()
+				_smoke_phase = _smoke_time
+				_smoke_step = 19
+		19:
+			if _smoke_time >= _smoke_phase + 0.3:
+				Settings.set_value(&"audio/ui", 0.3)
+				Settings.set_value(&"graphics/fps_limit", 90)
+				Settings.set_value(&"graphics/shadows", false)
+				Settings.set_value(&"graphics/fog", false)
+				Settings.set_value(&"graphics/resolution_scale", 0.75)
+				Settings.set_value(&"interface/units_metric", false)
+				Settings.set_value(&"interface/hud_opacity", 0.6)
+				Settings.set_value(&"controls/input_mode", 1)
+				Settings.set_value(&"controls/steer_sensitivity", 1.5)
+				Settings.set_value(&"camera/mode", 1)
+				Settings.set_fps_monitor_mode(2)
+				_smoke_phase = _smoke_time
+				_smoke_step = 20
+		20:
+			if _smoke_time >= _smoke_phase + 0.5:
+				# Record the cockpit FOV first, then apply the +12 degree FOV offset alone so
+				# the delta is not mixed with the chase -> cockpit base FOV change.
+				_smoke_fov_before = camera_rig.camera.fov
+				Settings.set_value(&"camera/fov_offset", 12.0)
+				_smoke_phase = _smoke_time
+				_smoke_step = 21
+		21:
+			if _smoke_time >= _smoke_phase + 0.5:
+				var ui_idx := AudioServer.get_bus_index("UI")
+				var buses_ok := AudioServer.get_bus_index("Master") == 0 and AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0 and ui_idx >= 0
+				var ui_db := AudioServer.get_bus_volume_db(ui_idx) if ui_idx >= 0 else 0.0
+				var ui_level_ok := ui_idx >= 0 and absf(ui_db - linear_to_db(0.3)) < 0.6
+				var fps_ok := Engine.max_fps == 90
+				var shadows_ok := not _sun.shadow_enabled
+				var fog_ok := not _environment.fog_enabled
+				var scale_ok := absf(get_tree().root.scaling_3d_scale - 0.75) < 0.01
+				var units_ok := hud.get_unit_label() == "MPH"
+				var opacity_ok := absf(hud.get_opacity() - 0.6) < 0.02
+				var touch_ok := hud.are_touch_controls_visible()
+				var fov_delta := camera_rig.camera.fov - _smoke_fov_before
+				var fov_ok := absf(fov_delta - 12.0) < 4.0
+				var cam_ok := camera_rig.get_mode_name() == "Cockpit"
+				var fps_mon_ok := Settings.get_fps_monitor_mode() == 2
+				var steer_ok := absf(float(Settings.get_value(&"controls/steer_sensitivity", 1.0)) - 1.5) < 0.01
+				var live_ok := buses_ok and ui_level_ok and fps_ok and shadows_ok and fog_ok and scale_ok and units_ok and opacity_ok and touch_ok and fov_ok and cam_ok and fps_mon_ok and steer_ok
+				_smoke_world_ok["settings_live"] = live_ok
+				print("SETTINGS_LIVE buses=%s ui_db=%.2f fps_limit=%s shadows_off=%s fog_off=%s scale=%.2f units=%s opacity=%.2f touch=%s fov_delta=%.1f cam=%s fps_monitor=%d steer=%.2f" % [
+					str(buses_ok), ui_db, str(Engine.max_fps), str(shadows_ok), str(fog_ok), get_tree().root.scaling_3d_scale, hud.get_unit_label(),
+					hud.get_opacity(), str(touch_ok), fov_delta, camera_rig.get_mode_name(), Settings.get_fps_monitor_mode(), float(Settings.get_value(&"controls/steer_sensitivity", 1.0))])
+				Settings.reset_to_defaults()
+				Settings.apply_runtime()
+				_smoke_phase = _smoke_time
+				_smoke_step = 22
+		22:
+			if _smoke_time >= _smoke_phase + 0.5:
+				var restored_ok := Engine.max_fps == 60 and _sun.shadow_enabled and _environment.fog_enabled and absf(get_tree().root.scaling_3d_scale - 1.0) < 0.01 and hud.get_unit_label() == "KM/H" and absf(hud.get_opacity() - 1.0) < 0.02 and not hud.are_touch_controls_visible() and camera_rig.get_mode_name() == "Chase"
+				_smoke_world_ok["settings_restore"] = restored_ok
+				# Asset packs: one status line per pack (PRESENT/MISSING + URL), then hook sources.
+				var report: Array[String] = AssetCatalog.report()
+				var present := 0
+				for line: String in report:
+					print(line)
+					if line.contains("status=PRESENT"):
+						present += 1
+				_smoke_world_ok["asset_report"] = report.size() == AssetCatalog.packs().size() and report.size() > 0
+				var sky_stats: Dictionary = sky.get_stats()
+				var theme_src: Dictionary = VelocityTheme.get_sources()
+				var ui_stats: Dictionary = UISounds.get_stats()
+				var played_total := 0
+				for k: String in (ui_stats.get("played", {}) as Dictionary):
+					played_total += int((ui_stats.get("played", {}) as Dictionary)[k])
+				var attempts_total := 0
+				for k2: String in (ui_stats.get("attempts", {}) as Dictionary):
+					attempts_total += int((ui_stats.get("attempts", {}) as Dictionary)[k2])
+				print("ASSETS present=%d missing=%d played_ui_sounds=%d ui_sound_attempts=%d" % [present, report.size() - present, played_total, attempts_total])
+				print("SKY source=%s preset=%s pack_hits=%d fog=%s sun_energy=%.2f" % [str(sky_stats.get("source", "")), str(sky_stats.get("sky_preset", "")), int(sky_stats.get("pack_hits", 0)), str(sky_stats.get("fog_enabled", false)), float(sky_stats.get("sun_energy", 0.0))])
+				print("THEME panel=%s button=%s slider=%s" % [str(theme_src.get("panel", "")), str(theme_src.get("button", "")), str(theme_src.get("slider", ""))])
+				print("VFX smoke_source=%s presenter=%s" % [smoke_vfx.get_source(), presenter.mode])
+				print("SETTINGS_RESTORED belts=%s fps=%s shadows=%s fog=%s scale=%.2f units=%s opacity=%.2f camera=%s" % [
+					str(restored_ok), str(Engine.max_fps), str(_sun.shadow_enabled), str(_environment.fog_enabled), get_tree().root.scaling_3d_scale, hud.get_unit_label(), hud.get_opacity(), camera_rig.get_mode_name()])
+				_finish_smoke()
+
+
+func _finish_smoke() -> void:
+	var ride_ok: bool = bool(_smoke_ride_ok.get("rest", false)) and bool(_smoke_ride_ok.get("driving", false)) and bool(_smoke_ride_ok.get("stopped", false))
+	var keys := _smoke_world_ok.keys()
+	keys.sort()
+	var all_ok := ride_ok
+	var parts := PackedStringArray()
+	for k: Variant in keys:
+		all_ok = all_ok and bool(_smoke_world_ok[k])
+		parts.append("%s=%s" % [str(k), str(_smoke_world_ok[k])])
+	print("SMOKE_SUMMARY %s" % " ".join(parts))
+	_smoke_step = 99
+	if all_ok:
+		print("SMOKE_OK")
+		get_tree().quit(0)
+	else:
+		print("SMOKE_FAILED %s" % " ".join(parts))
+		get_tree().quit(1)
 
 
 # --- smoke: UI bounds -----------------------------------------------------------------
