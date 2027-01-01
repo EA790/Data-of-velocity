@@ -10,6 +10,7 @@ extends VehicleBody3D
 signal gear_changed(gear: int)
 signal nitro_changed(active: bool)
 signal reset_performed()
+signal broken_down_changed(active: bool)
 
 ## Distance (m) where LOD1 takes over from LOD0, and where LOD2 takes over from LOD1.
 const LOD_DISTANCE_NEAR := 42.0
@@ -34,6 +35,12 @@ const COLLIDER_HEIGHT := 0.62
 var car_id: String = ""
 var car_data: Dictionary = {}
 var cam_spec: Dictionary = {}
+
+## Flooded state: the car left the road and ended up in the sea. Throttle, brake, steering
+## and nitro are ignored, buoyancy + damping settle it on the water surface, and the HUD
+## offers "RESET TO ROAD".
+var broken_down: bool = false
+var _water_y: float = -1.75
 
 # --- visual model ---
 var car_model: Node3D
@@ -458,6 +465,9 @@ func spawn_at(xf: Transform3D) -> void:
 
 ## Teleports the car and clears all motion and gearbox state.
 func reset_to(xf: Transform3D) -> void:
+	broken_down = false
+	linear_damp = 0.0
+	angular_damp = 0.0
 	global_transform = Transform3D(xf.basis.orthonormalized(), xf.origin + Vector3(0.0, _spawn_offset_y, 0.0))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
@@ -468,22 +478,74 @@ func reset_to(xf: Transform3D) -> void:
 	engine_rpm = _idle_rpm
 	_shift_timer = 0.0
 	nitro_active = false
+	throttle = 0.0
+	brake_input = 0.0
+	_water_y = -1.75
 	steer_input = 0.0
 	if steering_wheel != null:
 		steering_wheel.rotation = _steering_wheel_base
+	broken_down_changed.emit(false)
 	reset_performed.emit()
+
+
+## Enters the flooded / broken-down state. `water_y` is the world height of the water plane.
+func enter_broken_down(water_y: float) -> void:
+	if broken_down:
+		return
+	_water_y = water_y
+	broken_down = true
+	nitro_active = false
+	throttle = 0.0
+	brake_input = 0.0
+	steer_input = 0.0
+	engine_force = 0.0
+	brake = 0.0
+	steering = 0.0
+	linear_damp = 2.5
+	angular_damp = 4.0
+	broken_down_changed.emit(true)
+
+
+func clear_broken_down() -> void:
+	if not broken_down:
+		return
+	broken_down = false
+	linear_damp = 0.0
+	angular_damp = 0.0
+	broken_down_changed.emit(false)
+
+
+## Flooded physics: no drivetrain input, gentle buoyancy so the body settles on the surface.
+func _process_flooded(delta: float) -> void:
+	throttle = 0.0
+	brake_input = 0.0
+	steer_input = 0.0
+	engine_force = 0.0
+	brake = 0.0
+	steering = move_toward(steering, 0.0, 2.5 * delta)
+	nitro_active = false
+	linear_damp = 2.5
+	angular_damp = 4.0
+	var depth := (_water_y + 0.15) - global_position.y
+	if depth > 0.0:
+		apply_central_force(Vector3.UP * _mass * 9.81 * clampf(depth * 2.0, 0.0, 1.15))
+	if steering_wheel != null:
+		var steer_deg := rad_to_deg(steering)
+		steering_wheel.rotation = _steering_wheel_base + Vector3(0.0, 0.0, deg_to_rad(steer_deg) * _steer_wheel_ratio)
 
 
 func _physics_process(delta: float) -> void:
 	if car_data.is_empty():
 		return
+	if broken_down:
+		_process_flooded(delta)
+		return
 	_shift_timer = maxf(0.0, _shift_timer - delta)
 	throttle = Input.get_action_strength("accelerate")
 	brake_input = Input.get_action_strength("brake_reverse")
 	var handbrake := Input.get_action_strength("handbrake")
-	steer_input = Input.get_action_strength("steer_left") - Input.get_action_strength("steer_right")
-	if Input.is_action_just_pressed("reset_vehicle"):
-		reset_performed.emit()
+	var sensitivity := clampf(float(Settings.get_value(&"controls/steer_sensitivity", 1.0)), 0.3, 2.0)
+	steer_input = clampf((Input.get_action_strength("steer_left") - Input.get_action_strength("steer_right")) * sensitivity, -1.5, 1.5)
 
 	var forward_speed := linear_velocity.dot(-global_transform.basis.z)
 	var speed_abs := absf(forward_speed)
