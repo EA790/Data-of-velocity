@@ -72,7 +72,13 @@ func set_mode(new_mode: Mode) -> void:
 	orbit_pitch = _default_orbit_pitch()
 	if vehicle != null:
 		vehicle.set_interior_visible(mode == Mode.COCKPIT)
+	Settings.set_value(&"camera/mode", int(mode))
 	mode_changed.emit(int(mode))
+
+
+## FOV offset (degrees) from Settings -> Camera -> FOV, applied on top of each car's FOV.
+func _fov_offset() -> float:
+	return clampf(float(Settings.get_value(&"camera/fov_offset", 0.0)), -15.0, 20.0)
 
 
 func get_mode_name() -> String:
@@ -88,6 +94,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	# Live camera mode from Settings (Velocity OS -> Settings -> Camera).
+	var want_mode := Mode.COCKPIT if int(Settings.get_value(&"camera/mode", 0)) == 1 else Mode.THIRD_PERSON
+	if want_mode != mode:
+		set_mode(want_mode)
 	if vehicle == null or not is_instance_valid(vehicle):
 		return
 	if Input.is_action_just_pressed("camera_toggle"):
@@ -180,7 +190,7 @@ func _update_third_person(delta: float, spec: Dictionary, look: Vector2, free_lo
 	if final_pos.distance_squared_to(look_target) > 0.04:
 		camera.global_transform = camera.global_transform.looking_at(look_target, Vector3.UP)
 		camera.global_position = final_pos
-	camera.fov = base_fov + speed_factor * 7.0
+	camera.fov = clampf(base_fov + speed_factor * 7.0 + _fov_offset(), 35.0, 130.0)
 
 
 func _update_cockpit(delta: float, spec: Dictionary, look: Vector2, free_look: bool) -> void:
@@ -229,7 +239,7 @@ func _update_cockpit(delta: float, spec: Dictionary, look: Vector2, free_look: b
 	var pitch := look_pitch - 0.035
 	var basis := Basis.from_euler(Vector3(pitch, yaw, _roll), EULER_ORDER_YXZ)
 	camera.global_transform = Transform3D(basis, pos)
-	camera.fov = base_fov + speed_factor * 8.0
+	camera.fov = clampf(base_fov + speed_factor * 8.0 + _fov_offset(), 35.0, 130.0)
 	_cam_pos = pos
 	_has_cam_pos = true
 
