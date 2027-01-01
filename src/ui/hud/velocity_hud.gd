@@ -647,7 +647,7 @@ func _process(delta: float) -> void:
 			_refresh_platform_controls()
 
 	var redline := maxf(1.0, vehicle.get_redline_rpm())
-	var rpm_frac := clampf((vehicle.get_engine_rpm() - vehicle.idle_rpm * 0.5) / redline, 0.0, 1.0)
+	var rpm_frac := clampf((vehicle.get_engine_rpm() - vehicle.get_idle_rpm() * 0.5) / redline, 0.0, 1.0)
 	_set_fill(_rpm_fill, _rpm_back, rpm_frac)
 	var hot := rpm_frac > 0.88
 	_rpm_fill.color = COLOR_RED if hot else COLOR_GOLD
