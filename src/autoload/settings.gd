@@ -26,6 +26,15 @@ const DEFAULTS: Dictionary = {
 	&"interface/show_hud": ["interface", true, 0, 0],
 	&"interface/hud_scale": ["interface", 1.0, 0.7, 1.5],
 	&"interface/units_metric": ["interface", true, 0, 0],
+	&"interface/hud_opacity": ["interface", 1.0, 0.4, 1.0],
+	&"graphics/resolution_scale": ["graphics", 1.0, 0.5, 1.0],
+	&"graphics/shadows": ["graphics", true, 0, 0],
+	&"graphics/fog": ["graphics", true, 0, 0],
+	&"graphics/fps_limit": ["graphics", 60, 0, 240],
+	&"graphics/vsync": ["graphics", true, 0, 0],
+	&"controls/input_mode": ["controls", 0, 0, 3],
+	&"camera/mode": ["camera", 0, 0, 1],
+	&"camera/fov_offset": ["camera", 0.0, -15.0, 20.0],
 }
 
 var _cfg := ConfigFile.new()
@@ -92,6 +101,56 @@ func set_value(key: StringName, value: Variant) -> void:
 func _apply_side_effects(key: StringName) -> void:
 	if String(key).begins_with("audio/") and has_node("/root/AudioManager"):
 		get_node("/root/AudioManager").call(&"apply_volumes")
+	match key:
+		&"graphics/resolution_scale":
+			_apply_resolution_scale()
+		&"graphics/fps_limit":
+			Engine.max_fps = int(get_value(key))
+		&"graphics/vsync":
+			_apply_vsync()
+		&"graphics/shadows":
+			_apply_shadows()
+		&"graphics/fog":
+			_apply_fog()
+
+
+func _apply_shadows() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	for n: Node in tree.get_nodes_in_group("sun_light"):
+		if n is DirectionalLight3D:
+			(n as DirectionalLight3D).shadow_enabled = bool(get_value(&"graphics/shadows"))
+
+
+func _apply_fog() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	for n: Node in tree.get_nodes_in_group("world_environment"):
+		if n is WorldEnvironment and (n as WorldEnvironment).environment != null:
+			(n as WorldEnvironment).environment.fog_enabled = bool(get_value(&"graphics/fog"))
+
+
+## Pushes the settings that live on the root viewport / engine to the running game.
+func apply_runtime() -> void:
+	_apply_resolution_scale()
+	Engine.max_fps = int(get_value(&"graphics/fps_limit"))
+	_apply_vsync()
+	_apply_shadows()
+	_apply_fog()
+
+
+func _apply_resolution_scale() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	tree.root.scaling_3d_scale = clampf(float(get_value(&"graphics/resolution_scale")), 0.5, 1.0)
+
+
+func _apply_vsync() -> void:
+	var mode := DisplayServer.VSYNC_ENABLED if bool(get_value(&"graphics/vsync")) else DisplayServer.VSYNC_DISABLED
+	DisplayServer.window_set_vsync_mode(mode)
 
 
 func get_fps_monitor_mode() -> int:

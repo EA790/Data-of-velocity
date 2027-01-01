@@ -82,7 +82,7 @@ func _load_user() -> void:
 	var saved_tier := StringName(str(cfg.get_value(SECTION, "preset", String(_base_tier))))
 	if TIER_ORDER.has(saved_tier):
 		_tier = saved_tier
-	var saved_values: Variant = cfg.get_value(SECTION, "custom_values", null)
+	var saved_values: Variant = cfg.get_value(SECTION, "custom_values", {})
 	if _tier == &"custom":
 		if typeof(saved_values) == TYPE_DICTIONARY:
 			_values = _preset_values(&"high")
@@ -248,61 +248,17 @@ func _apply_shadows() -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(filter)
 
 
-## Nodes join GROUP_SUN_LIGHT / GROUP_MAIN_CAMERA / GROUP_WORLD_ENVIRONMENT to receive
-## updates live (and should also call the matching `apply_to_*` helper on _ready).
 func _apply_scene_hooks() -> void:
 	var tree := get_tree()
 	if tree == null:
 		return
-	if not tree.node_added.is_connected(_on_node_added):
-		tree.node_added.connect(_on_node_added)
-	for node: Node in tree.get_nodes_in_group(GROUP_SUN_LIGHT):
-		apply_to_sun(node)
-	for node: Node in tree.get_nodes_in_group(GROUP_MAIN_CAMERA):
-		apply_to_camera(node)
-	for node: Node in tree.get_nodes_in_group(GROUP_WORLD_ENVIRONMENT):
-		apply_to_environment(node)
-
-
-func _on_node_added(node: Node) -> void:
-	if node.is_in_group(GROUP_SUN_LIGHT):
-		apply_to_sun(node)
-	if node.is_in_group(GROUP_MAIN_CAMERA):
-		apply_to_camera(node)
-	if node.is_in_group(GROUP_WORLD_ENVIRONMENT):
-		apply_to_environment(node)
-
-
-func apply_to_sun(node: Node) -> void:
-	if node is DirectionalLight3D:
-		var sun: DirectionalLight3D = node
-		var shadows_on := str(_values.get(&"shadows", "medium")) != "off"
-		sun.shadow_enabled = shadows_on
-		sun.directional_shadow_max_distance = float(_values.get(&"shadow_distance_m", 70.0))
-
-
-func apply_to_camera(node: Node) -> void:
-	if node is Camera3D:
-		var cam: Camera3D = node
-		cam.far = maxf(float(_values.get(&"draw_distance_m", 600.0)), 50.0)
-
-
-func apply_to_environment(node: Node) -> void:
-	if node is WorldEnvironment and (node as WorldEnvironment).environment != null:
-		var env: Environment = (node as WorldEnvironment).environment
-		var ao_on: bool = bool(_values.get(&"ao", false))
-		env.ssao_enabled = ao_on
-		env.glow_enabled = str(_values.get(&"reflections", "off")) != "off"
-
-
-## Scale factor (0.1–2.0) for particle emitters that are not in a group.
-func particle_scale() -> float:
-	return clampf(float(_values.get(&"particle_density", 1.0)), 0.1, 2.0)
-
-
-func mirror_quality() -> String:
-	return str(_values.get(&"mirror_quality", "medium"))
-
-
-func texture_quality() -> String:
-	return str(_values.get(&"texture_quality", "medium"))
+	var values := get_values()
+	for node: Node in tree.get_nodes_in_group(String(GROUP_SUN_LIGHT)):
+		if node.has_method(&"apply_graphics_quality"):
+			node.call(&"apply_graphics_quality", values)
+	for node: Node in tree.get_nodes_in_group(String(GROUP_WORLD_ENVIRONMENT)):
+		if node.has_method(&"apply_graphics_quality"):
+			node.call(&"apply_graphics_quality", values)
+	for node: Node in tree.get_nodes_in_group(String(GROUP_MAIN_CAMERA)):
+		if node.has_method(&"apply_graphics_quality"):
+			node.call(&"apply_graphics_quality", values)
